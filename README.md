@@ -1,6 +1,6 @@
 # Particle Crusher
 
-[**Play Particle Crusher**](https://apapaefs.github.io/ParticleCrusher/) · [Read the concept note](output/pdf/Particle-Crusher-Concept.pdf)
+[**Play Particle Crusher**](https://particle-crusher.pages.dev/) · [Read the concept note](output/pdf/Particle-Crusher-Concept.pdf)
 
 Hunt for Higgs bosons in simulated proton collisions. Rotate the pixel-art detector, follow the tracks and tag the jets that came from the same Higgs decay. You can also explore your own HepMC events in the browser.
 
@@ -85,9 +85,11 @@ npm run test:browser
 
 The build uses the supplied gzip files and precomputed [rounds](simulation/rounds.json). It produces `output/ParticleCrusher.html`. The tests cover both file formats, gzip streaming, event conservation, field reversal, time of flight, displaced vertices and detector boundaries. The browser checks exercise the offline file, pause and resume, track selection, touch zoom, file switching and several viewport sizes.
 
-### GitHub Pages
+### Publishing the game
 
-GitHub Pages serves `docs/` from `main`. Run `npm run build:pages` to update both the offline file and `docs/index.html`. Commit the updated HTML alongside the source changes and push to `main` to publish. The game runs entirely in the browser.
+Run `npm run build:pages` to update both the offline file and `docs/index.html`. Commit the updated HTML alongside the source changes. The game runs entirely in the browser.
+
+The [live game](https://particle-crusher.pages.dev/) uses Cloudflare Pages Direct Upload. To publish an update, upload the `docs/` folder to the `particle-crusher` project as a production deployment. GitHub Pages is configured separately to publish the same folder from `main`. Pushing to GitHub alone leaves the Cloudflare site unchanged.
 
 ### Regenerate the answer key
 
