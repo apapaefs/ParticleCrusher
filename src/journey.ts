@@ -1,6 +1,7 @@
 import { fccLevel } from './fcc.ts'
 import { level } from './levels.ts'
 import { measure, type Measurement, type Upgrades } from './measurement.ts'
+import { bestKey, journeyKeys } from './progress.ts'
 import { bjorken, Mixture, Run, stations, type Mode, type Draw, type Level } from './run.ts'
 import type { Jet } from './game.ts'
 
@@ -35,9 +36,9 @@ export class Journey {
   private key: string
   constructor(kind: Mode) {
     this.run = new Run(kind)
-    this.key = 'particle-crusher.' + kind + '.v2'
+    this.key = journeyKeys[kind]
     try {
-      this.best = Number(localStorage.getItem(this.key + '.best')) || 0
+      this.best = Number(localStorage.getItem(bestKey(this.key))) || 0
     } catch {
       /* Session only. */
     }
@@ -140,7 +141,7 @@ export class Journey {
     if (this.run.complete) this.best = Math.max(this.best, points)
     try {
       localStorage.setItem(this.key, JSON.stringify(snapshot))
-      if (this.run.complete) localStorage.setItem(this.key + '.best', String(this.best))
+      if (this.run.complete) localStorage.setItem(bestKey(this.key), String(this.best))
     } catch {
       /* Session only. */
     }

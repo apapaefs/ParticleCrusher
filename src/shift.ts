@@ -3,6 +3,7 @@ import peak from '../simulation/peak/samples.json' with { type: 'json' }
 import { Hunt, pairMass, reconstruct, type Candidate, type Jet } from './game.ts'
 import { measure, type Measurement, type Upgrades } from './measurement.ts'
 import type { EventRecord } from './model.ts'
+import { shiftKeys } from './progress.ts'
 import { fileSource } from './sources.ts'
 
 export type ShiftMode = 'trigger' | 'peak'
@@ -97,7 +98,7 @@ export class Shift {
 
   constructor(mode: ShiftMode, storage?: Pick<Storage, 'getItem' | 'setItem'>) {
     this.mode = mode
-    this.key = 'particle-crusher.shift.' + mode + '.v1'
+    this.key = shiftKeys[mode]
     this.state = { deck: deal(mode), decisions: [], badge: false }
     try {
       this.storage = storage ?? localStorage

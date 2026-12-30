@@ -1,7 +1,9 @@
 import { Pixels, type Point } from './pixels.ts'
 import type { Upgrades } from './measurement.ts'
 
-type Surface = Pick<Pixels, 'w' | 'h' | 'rect' | 'glow' | 'line' | 'poly'>
+type Surface = Pick<Pixels, 'w' | 'h' | 'rect' | 'glow' | 'line' | 'poly'> & {
+  curve?: (points: Point[], color: string, spacing: number) => void
+}
 
 const tau = Math.PI * 2
 const steel = ['#101528', '#182440', '#223452', '#314a6e', '#46688d', '#658bad', '#87b8d1', '#bfecfb']
@@ -101,7 +103,8 @@ function background(p: Surface) {
       }
     }
   }
-  // Scatter a few dim pixels along the grid, fixed even during camera motion.
+  // Scatter a few dim pixels along the grid in the original pixel art.
+  if (p.curve) return
   for (let i = 1; i < w * 0.38; i++) {
     const x = ((Math.sin(i * 15) + 1) * 7364) % w,
       y = ((Math.cos(i * 13) + 1) * 3987) % h
@@ -128,6 +131,14 @@ export function drawDetector(
   const facing = (a: number) => Math.cos(a - nearAngle) > 0
   function arc(z: number, r: number, a: number, b: number, color: string, spacing = 1) {
     const n = Math.max(1, Math.ceil(((b - a) * r * k) / 3))
+    if (p.curve) {
+      p.curve(
+        Array.from({ length: n + 1 }, (_, i) => at(z, r, a + (i * (b - a)) / n)),
+        color,
+        spacing,
+      )
+      return
+    }
     let start = at(z, r, a)
     for (let i = 1; i <= n; i++) {
       const to = at(z, r, a + (i * (b - a)) / n)

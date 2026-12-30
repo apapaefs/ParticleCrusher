@@ -1,4 +1,5 @@
 import type { Upgrades } from './measurement.ts'
+import { careerKey } from './progress.ts'
 
 export type Item = keyof Upgrades | 'fcc'
 const costs = {
@@ -7,7 +8,6 @@ const costs = {
   vertex: [175, 400],
   fcc: [1200],
 }
-const key = 'particle-crusher.career.v1'
 const counter = (n: unknown) => (typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : 0)
 
 /** Only points earned in a scored journey go into this wallet. A purchase never
@@ -22,7 +22,7 @@ export class Career {
   constructor(storage?: Pick<Storage, 'getItem' | 'setItem'>) {
     try {
       this.storage = storage ?? localStorage
-      const data = JSON.parse(this.storage.getItem(key) || '{}')
+      const data = JSON.parse(this.storage.getItem(careerKey) || '{}')
       this.balance = counter(data?.balance)
       this.fcc = data?.fcc === true
       for (const id of ['tracker', 'calorimeter', 'vertex'] as const) {
@@ -57,7 +57,7 @@ export class Career {
   private save() {
     try {
       const { balance, upgrades, fcc } = this
-      this.storage?.setItem(key, JSON.stringify({ balance, upgrades, fcc }))
+      this.storage?.setItem(careerKey, JSON.stringify({ balance, upgrades, fcc }))
       this.persistent = !!this.storage
     } catch {
       this.persistent = false

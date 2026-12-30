@@ -1,5 +1,5 @@
-/** Integer primitives keep flat colours and single-pixel edges at any camera angle. */
 export type Point = [number, number]
+/** Integer primitives keep flat colours and single-pixel edges at any camera angle. */
 export class Pixels {
   ctx: CanvasRenderingContext2D
   w: number
@@ -8,6 +8,7 @@ export class Pixels {
     this.ctx = ctx
     this.w = ctx.canvas.width
     this.h = ctx.canvas.height
+    ctx.resetTransform()
     ctx.imageSmoothingEnabled = false
   }
   rect(x: number, y: number, w: number, h: number, color: string) {
@@ -21,6 +22,27 @@ export class Pixels {
     this.ctx.fillStyle = color
     for (let i = 0; i <= n; i += spacing)
       this.ctx.fillRect(Math.round(a[0] + (dx * i) / n), Math.round(a[1] + (dy * i) / n), 1, 1)
+  }
+  trajectory(path: Point[], color: string, focus: boolean) {
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1],
+        b = path[i]
+      if (focus) {
+        for (const [dx, dy] of [
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1],
+        ])
+          this.line([a[0] + dx, a[1] + dy], [b[0] + dx, b[1] + dy], color)
+      }
+      this.line(a, b, focus ? '#ffffff' : color)
+    }
+  }
+  point([x, y]: Point, color: string) {
+    this.glow(x, y, 6, color, 0.45)
+    this.rect(x - 1, y - 1, 3, 3, color)
+    this.rect(x, y, 1, 1, '#ffffff')
   }
   poly(points: Point[], color: string) {
     const ys = points.map((p) => p[1])

@@ -4,6 +4,7 @@ import { drawTowers, towerScale, tower } from './towers.ts'
 import type { Upgrades } from './measurement.ts'
 import { Camera, drawDetector } from './detector.ts'
 import { Pixels, type Point } from './pixels.ts'
+import { Smooth } from './smooth.ts'
 import { charge, type Track } from './physics.ts'
 
 export const colors: Record<number, string> = { 1: '#53e8ff', [-1]: '#ff728c', 0: '#ffdf77' }
@@ -16,12 +17,7 @@ export type Frame = {
   hidden: Set<number>
 }
 
-function offscreen(w: number, h: number) {
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  return new Pixels(canvas.getContext('2d')!)
-}
+export type Graphics = 'pixel' | 'smooth'
 
 function distanceSquared(x: number, y: number, a: Point, b: Point) {
   const dx = b[0] - a[0],
@@ -32,6 +28,8 @@ function distanceSquared(x: number, y: number, a: Point, b: Point) {
 
 export class EventDisplay extends Scene {
   camera3D = new Camera()
+  private graphics: Graphics = 'pixel'
+  private resizeDisplay?: () => void
   private chamber!: Pixels
   private layer!: Pixels
   private redraw = true
@@ -55,6 +53,7 @@ export class EventDisplay extends Scene {
   start(host: HTMLElement, frame: Frame) {
     this.frame = frame
     this.host = host
+    host.dataset.graphics = this.graphics
     new Game({
       type: CANVAS,
       parent: host,
@@ -70,21 +69,37 @@ export class EventDisplay extends Scene {
     })
   }
 
+  setGraphics(style: Graphics) {
+    if (this.graphics === style) return
+    this.graphics = style
+    if (this.host) this.host.dataset.graphics = style
+    this.resizeDisplay?.()
+  }
+
   create() {
     const texture = this.textures.createCanvas('display', 1, 1)!
     const screen = this.add.image(0, 0, 'display').setOrigin(0)
+    const chamber = document.createElement('canvas')
     const resize = () => {
       const scale = Math.min(2, Math.max(1.25, this.host.clientWidth / 410))
       const w = Math.round(this.host.clientWidth / scale),
         h = Math.round(this.host.clientHeight / scale)
       if (!w || !h) return
-      this.scale.resize(w, h)
-      texture.setSize(w, h)
+      const smooth = this.graphics === 'smooth'
+      const ratio = smooth ? Math.min(2, window.devicePixelRatio || 1) : 1
+      const width = smooth ? Math.round(this.host.clientWidth * ratio) : w
+      const height = smooth ? Math.round(this.host.clientHeight * ratio) : h
+      this.scale.resize(width, height)
+      texture.setSize(width, height)
       screen.setTexture('display').setOrigin(0)
-      this.layer = new Pixels(texture.context)
-      this.chamber = offscreen(w, h)
+      chamber.width = width
+      chamber.height = height
+      const surface = (ctx: CanvasRenderingContext2D) => (smooth ? new Smooth(ctx, w, h) : new Pixels(ctx))
+      this.layer = surface(texture.context)
+      this.chamber = surface(chamber.getContext('2d')!)
       this.invalidate(true)
     }
+    this.resizeDisplay = resize
     resize()
     new ResizeObserver(resize).observe(this.host)
   }
@@ -162,7 +177,7 @@ export class EventDisplay extends Scene {
     }
     this.moved = this.redraw = false
     const p = this.layer
-    p.ctx.drawImage(this.chamber.ctx.canvas, 0, 0)
+    p.ctx.drawImage(this.chamber.ctx.canvas, 0, 0, p.w, p.h)
     const { project } = this.camera3D
     this.paths.clear()
     this.towerPicks = []
@@ -218,26 +233,15 @@ export class EventDisplay extends Scene {
           prev.y + f * (point.y - prev.y),
           prev.z + f * (point.z - prev.z),
         )
-        if (focus) {
-          for (const [dx, dy] of [
-            [-1, 0],
-            [1, 0],
-            [0, -1],
-            [0, 1],
-          ])
-            p.line([a[0] + dx, a[1] + dy], [b[0] + dx, b[1] + dy], color)
-        }
-        p.line(a, b, focus ? '#ffffff' : color)
         a = b
         path.push(a)
         if (f < 1) break
       }
+      p.trajectory(path, color, focus)
       this.paths.set(particle.id, path)
       if (sparse || focus) {
         if (focus || (!dim && selected === undefined)) {
-          p.glow(...a, 6, color, 0.45)
-          p.rect(a[0] - 1, a[1] - 1, 3, 3, color)
-          p.rect(...a, 1, 1, '#ffffff')
+          p.point(a, color)
         }
         if (focus) {
           for (const dx of [-1, 1])

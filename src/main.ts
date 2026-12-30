@@ -10,6 +10,7 @@ import { stations, type Mode } from './run.ts'
 import { Career } from './career.ts'
 import { deposit } from './response.ts'
 import { Shop } from './shop.ts'
+import { setupSettings } from './settings.ts'
 import { samples, sampleSource } from './samples.ts'
 import { impact, pt as transverse, type Channel } from './game.ts'
 import { navigation } from './navigation.ts'
@@ -24,6 +25,7 @@ const file = el('file') as HTMLInputElement
 const list = el('particle') as HTMLSelectElement
 const guide = el('guide') as HTMLDialogElement
 const display = new EventDisplay()
+const settings = setupSettings(display)
 const career = new Career()
 const campaign = new Campaign(career)
 const challenges = new Challenges(career)
@@ -170,6 +172,7 @@ function run(on: boolean) {
 display.tick = (delta) => {
   if (
     playing &&
+    !settings.open &&
     !review.open &&
     !shopPanel.open &&
     !inspecting &&
@@ -409,7 +412,6 @@ function inspect(on: boolean, id?: number) {
   button('inspect').setAttribute('aria-pressed', String(on))
   button('inspect').title = on ? 'Exit inspection (I)' : 'Pause and inspect particles (I)'
   el('inspector').hidden = !on
-  document.querySelector<HTMLElement>('.zoom')!.hidden = !on
   document.querySelector<HTMLElement>('.hint')!.hidden = on
   button('rewind').disabled = on
   button('collide').disabled = on || busy
@@ -453,6 +455,7 @@ document.addEventListener(
 document.onkeydown = (e) => {
   if (
     e.defaultPrevented ||
+    settings.open ||
     review.open ||
     shopPanel.open ||
     guide.open ||
@@ -726,7 +729,9 @@ file.onchange = () => {
   file.value = ''
 }
 display.start(el('screen'), frame)
-const browserPairs = document.documentElement.hasAttribute('data-higgs-pairs') || location.hash === '#wasm'
+const browserPairs =
+  (document.documentElement.hasAttribute('data-higgs-pairs') && location.hash !== '#campaign') ||
+  location.hash === '#wasm'
 if (browserPairs) liveProcess.value = 'gghh'
 void begin(
   browserPairs

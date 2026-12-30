@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#090e1b" />
     <meta
       name="description"
-      content="Hunt for Higgs bosons in simulated proton collisions. Rotate the pixel-art detector, tag b-jets and explore your own HepMC events."
+      content="Hunt for Higgs bosons in simulated proton collisions. Rotate the detector in pixel or smooth graphics, tag b-jets and explore your own HepMC events."
     />
     <meta property="og:title" content="Particle Crusher" />
     <meta property="og:type" content="website" />
@@ -28,25 +28,44 @@
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
       <symbol id="burst" viewBox="0 0 24 24">
+        <g class="smoothIcon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M12 1v6m0 10v6M1 12h6m10 0h6M4 4l4 4m8 8 4 4M4 20l4-4m8-8 4-4" />
+          <circle cx="12" cy="12" r="2" fill="currentColor" />
+        </g>
         <path
           d="M11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6zM4 4h3v2h2v3H6V7H4zm13 0h3v3h-2v2h-3V6h2zM6 15h3v3H7v2H4v-3h2zm9 0h3v2h2v3h-3v-2h-2z"
         />
         <path d="M10 9h4v1h1v4h-1v1h-4v-1H9v-4h1z" />
       </symbol>
       <symbol id="upload" viewBox="0 0 16 16">
+        <path
+          class="smoothIcon"
+          d="M2 10v4h12v-4M8 10V1.75M4.5 5.25 8 1.75l3.5 3.5"
+          stroke="currentColor"
+          fill="none"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          stroke-width="1.8"
+        />
         <path d="M7 1h2v2h2v2h2v2h-2V6H9v5H7V6H5v1H3V5h2V3h2zM1 10h2v3h10v-3h2v5H1z" />
       </symbol>
       <symbol id="glass" viewBox="0 0 16 16">
+        <g class="smoothIcon" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round">
+          <circle cx="6.8" cy="6.8" r="5" />
+          <path d="M10.4 10.4l4.1 4.1" />
+        </g>
         <path
           fill-rule="evenodd"
           d="M4 1h5v1h2v2h1v5h-1v1h1v1h2v2h1v2h-3v-2h-2v-2H9v1H4v-1H2V9H1V4h1V2h2zm0 3H3v5h1v1h5V9h1V4H9V3H4z"
         />
       </symbol>
       <symbol id="playIcon" viewBox="0 0 16 16">
+        <path class="smoothIcon" d="M3 1L15 8 3 15Z" />
         <path d="M3 1h2v1h2v2h3v2h3v1h2v2h-2v1h-3v2H7v2H5v1H3z" />
       </symbol>
       <symbol id="pauseIcon" viewBox="0 0 16 16"><path d="M3 2h4v12H3zm7 0h4v12h-4z" /></symbol>
       <symbol id="rewindIcon" viewBox="0 0 16 16">
+        <path class="smoothIcon" d="M1 2h2v12H1zM14 2 4 8l10 6Z" />
         <path d="M1 2h2v12H1zM13 2h2v12h-2v-1h-2v-2H8v-1H6V9H5V7h1V6h2V5h3V3h2z" />
       </symbol>
       <symbol id="layers" viewBox="0 0 18 18">
@@ -65,12 +84,30 @@
       <symbol id="sliders" viewBox="0 0 16 16">
         <path d="M1 3h3V1h3v2h8v2H7v2H4V5H1zm0 8h8V9h3v2h3v2h-3v2H9v-2H1z" />
       </symbol>
+      <symbol id="gear" viewBox="0 0 24 24">
+        <path
+          fill-rule="evenodd"
+          d="M10 1h4l.7 3 2 .8 2.6-1.6 2.8 3-1.9 2.6.7 1.8 3.1.6v3.5l-3.1.7-.7 1.7 1.5 2.1-2.9 2.9-2.4-1.7-1.8.7L14 24h-4l-.7-2.9-1.8-.7L5 22l-2.8-2.8L4 16.8l-.8-1.8-3.1-.6v-4l3.1-.7.7-1.8-1.7-2.4L5 2.7l2.4 1.7 2-.7ZM12 7.6a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 1 0 0-9.6Z"
+        />
+      </symbol>
       <symbol id="orbit" viewBox="0 0 18 18">
+        <g class="smoothIcon" stroke="currentColor" stroke-width="1.5" fill="none">
+          <path d="M12 6l3-1-2-3M15 5C8 2-1 6 2 10c2 4 13 4 14-1" />
+          <circle cx="9" cy="9" r="1" fill="currentColor" />
+        </g>
         <path
           d="M3 5h3v2H3v4h2v2H2v-2H1V7h2zm4 0h3v2H7zm5-2h2v2h2v2h1v4h-2v2h-3v-2h3V7h-3v2h-2V7h1V5h1zM6 9h2v2h3v2H8v2H6v-2H4v-2h2z"
         />
       </symbol>
       <symbol id="tracks" viewBox="0 0 24 24">
+        <path
+          class="smoothIcon"
+          d="M2 19C15 17 10 5 22 3M2 12C10 10 7 6 14 2M2 19C12 19 18 19 22 13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
         <path
           d="M1 18h6v-2h3v-3h2v-3h2V7h2V5h3V3h4v2h-3v2h-2v2h-2v3h-2v3h-2v2h-2v1h5v-2h5v-2h3v3h-2v1h-5v2H1zm0-6h5v-2h2V8h2V5h2V3h2v3h-2v3h-2v2H8v2H6v1H1z"
         />
@@ -88,6 +125,14 @@
         <path fill="#fff" d="M5 7h14v1H5z" />
       </symbol>
       <symbol id="route" viewBox="0 0 20 20">
+        <path
+          class="smoothIcon"
+          d="M2 4l5-2 6 2 5-2v14l-5 2-6-2-5 2zM7 2v14m6-12v14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
         <path
           fill-rule="evenodd"
           d="M1 3h5V1h2v2h4V1h7v16h-5v2h-2v-2H8v2H1zm2 2v12h3V5zm5 0v10h4V5zm6-2v12h3V3z"
@@ -150,6 +195,16 @@
           <button id="open" aria-label="Load HepMC" title="Load HepMC">
             <svg><use href="#upload" /></svg><span>Load HepMC</span>
           </button>
+          <button
+            id="openSettings"
+            class="square"
+            title="Settings"
+            aria-label="Settings"
+            aria-haspopup="dialog"
+            aria-controls="settings"
+          >
+            <svg aria-hidden="true"><use href="#gear" /></svg>
+          </button>
           <button id="help" class="square" title="How to play" aria-label="How to play">?</button>
         </nav>
       </header>
@@ -186,7 +241,7 @@
           <section class="view">
             <div
               id="screen"
-              aria-label="Particle trajectories in the detector. Drag to rotate and tap a track or tower for details."
+              aria-label="Particle trajectories in the detector. Drag to rotate, pinch to zoom and tap a track or tower for details."
             ></div>
             <div id="targets" aria-label="Collision targets"></div>
             <div class="top hud">
@@ -217,10 +272,10 @@
                 </button>
               </div>
             </div>
-            <div class="zoom" hidden>
+            <div class="zoom">
               <button id="pan" aria-pressed="true" title="Switch between pan and rotate">Pan</button>
               <button id="minus" disabled aria-label="Zoom out">−</button>
-              <button id="reset" title="Reset zoom and pan">1×</button>
+              <button id="reset" aria-label="Reset zoom and pan" title="Reset zoom and pan">1×</button>
               <button id="plus" aria-label="Zoom in">+</button>
             </div>
             <div id="notice" role="status" hidden></div>
@@ -396,6 +451,55 @@
         <button id="return" hidden>Back to generator</button>
       </footer>
     </main>
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <div class="settingsHead">
+        <svg aria-hidden="true"><use href="#gear" /></svg>
+        <h2 id="settingsTitle">Settings</h2>
+        <button id="closeSettings" class="square" aria-label="Close settings">×</button>
+      </div>
+      <div id="settingsMain">
+        <h3 id="graphicsLabel">Graphics</h3>
+        <div class="graphicsOptions" role="group" aria-labelledby="graphicsLabel">
+          <button id="pixelMode" aria-pressed="true">
+            <canvas width="96" height="56" aria-hidden="true"></canvas>
+            <span>Pixel art</span>
+          </button>
+          <button id="smoothMode" aria-pressed="false">
+            <canvas width="384" height="224" aria-hidden="true"></canvas>
+            <span>Smooth</span>
+          </button>
+        </div>
+        <p id="graphicsNote" role="status"></p>
+        <p class="zoomHelp">
+          <svg aria-hidden="true"><use href="#glass" /></svg>
+          <span
+            >Pinch with two fingers to zoom during play or in Inspect. Tap the zoom value to centre the
+            view.</span
+          >
+        </p>
+        <div class="progressGroup">
+          <h3>Game progress</h3>
+          <p>
+            Start again at the tutorial. To replay a route and keep your upgrades, use
+            <b>Run map → Restart run</b>.
+          </p>
+          <button id="resetGame">Reset game</button>
+        </div>
+      </div>
+      <div id="resetConfirm" hidden>
+        <h3 id="resetHeading">Reset all game progress?</h3>
+        <p>
+          This clears saved runs, challenges, best scores, points and purchases, including the FCC, in this
+          browser.
+        </p>
+        <p>Your saved graphics and display preferences will stay the same.</p>
+        <p id="resetError" role="alert"></p>
+        <div class="resetActions">
+          <button id="cancelReset" aria-describedby="resetHeading">Cancel</button>
+          <button id="confirmReset">Erase progress</button>
+        </div>
+      </div>
+    </dialog>
     <dialog id="shop" aria-labelledby="shopTitle"></dialog>
     <dialog id="review" aria-labelledby="reviewTitle" class="runDialog">
       <div class="reviewTop">
@@ -520,6 +624,11 @@
         particles. Tap the letters, then tag your answer. Use <b>Hint</b> if you get stuck. Play 18 levels
         across three chapters. Tap the robot for an illustrated lesson. Open <b>Run map</b> to track your
         progress or restart.
+      </p>
+      <p>
+        Open the gear for <b>Settings</b>. Choose <b>Pixel art</b> or <b>Smooth</b> at any time. Pinch the
+        detector with two fingers to zoom up to 8×, then tap the zoom value to centre it.
+        <b>Reset game</b> asks before clearing progress and returning to the tutorial.
       </p>
       <p>
         <b>Shop</b> lets you spend the points you earn without reducing your score. Improve your tracker for

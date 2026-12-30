@@ -28,6 +28,14 @@ The run combines [selected native Herwig events](simulation/campaign/README.md) 
 
 The **Higgs hunt** and **Higgs pairs** practice modes each have six rounds. A correct pair earns 100 points, reduced by 15 per miss to a minimum of 25. **Next event** advances even if you have not solved the current event. Restarting a practice challenge starts a fresh score. The **QCD instanton** and **Toy pp** modes are for exploration.
 
+## Settings and saved progress
+
+Open the [**Settings** panel](output/Settings.png) with the gear beside **?**. The collision pauses while the panel is open.
+
+- **Graphics** starts in **Pixel art**. Select [**Smooth**](output/Smooth.png) for anti-aliased tracks, shaded detector panels and round particle markers. Switching styles keeps the current collision, selection, zoom and score. The browser remembers the choice when storage is available.
+- **Run map → Restart run** starts the current route again. You keep your shop points, purchases and best score. At the end of the route the button reads **Play again**.
+- **Settings → Reset game → Erase progress** clears saved runs, challenges, best scores, points, upgrades and the FCC unlock in this browser. It opens the first tutorial level again. Your saved graphics, cone and tower preferences stay in place. If browser storage is blocked, **Restart session** restarts the current session without clearing inaccessible saves.
+
 ## Upgrade shop
 
 Every point scored, including in practice, also goes into the [shop balance](output/Upgrade-Shop.png). Spending leaves the run score and unlocked tools intact. On the first collision you see the ideal particle record. After that, some particles go undetected and measurements fluctuate. The **Seen** count is the number found before the display cuts. In **Inspect** the source row distinguishes measurements from generator information. The tutorial, practice modes and file viewer keep the original event values.
@@ -103,6 +111,8 @@ Prepared run files, the HiggsPair plugin and the FastJet helper are cached under
 
 ## Move the detector and inspect particles
 
+In either graphics mode, **pinch on the detector** to zoom from 1× to 8× during play or in **Inspect**. Spread two fingers to zoom in at their midpoint. Move both fingers together to pan while zoomed. Tap the zoom value to centre the detector at 1×. On a laptop, pinch on the trackpad with the pointer over the detector.
+
 1. Press **Space** to pause or replay the event. In **Toy pp**, press **Collide** to generate another collision.
 2. Choose **End-on**. Switch off **Neutral** and **Negative** in the legend. Lower **Magnetic field** to zero and then below zero. The same positive particles first straighten and then bend the other way.
 3. Tap a path or an orange energy tower to enter **Inspect**. A tower selects the particle that contributed the most energy to that cell. Compare its **Deposit** with the **Cell total** and number of hits. Scroll, pinch or use **+** and **−** to zoom up to 8×. Drag to pan. Tap **Pan** to switch to rotation. Tap the zoom value to centre the view again.
@@ -148,7 +158,7 @@ Try **Load HepMC** with [three toy electron–positron events](examples/collisio
 
 ## Engine choice
 
-I recommend **[Phaser 4](https://phaser.io/oss/docs) and TypeScript** for the first browser and phone build. Phaser manages the scene, clock and pixel-scaled canvas. The [detector](src/detector.ts) and [track display](src/display.ts) project 3D geometry onto a low-resolution canvas. The renderer caches the instrument drawing until the camera changes. The small set of game controls uses HTML so text stays readable at different screen sizes.
+**[Phaser 4](https://phaser.io/oss/docs) and TypeScript** run the browser and phone game. Phaser manages the scene, clock and canvas. The [detector](src/detector.ts) and [track display](src/display.ts) share a 3D projection and picking coordinates across both graphics modes. [Pixel art](src/pixels.ts) draws on an integer grid. [Smooth](src/smooth.ts) uses vector paths on a canvas with up to two device pixels per CSS pixel. The renderer caches the instrument drawing until the camera, geometry or graphics change. The game controls use HTML so text stays readable at different screen sizes.
 
 [Firebird](https://github.com/eic/firebird) inspired the time controls. The camera presets and visibility controls draw on [Phoenix](https://github.com/HSF/phoenix/blob/main/guides/users.md), and stepping through local events draws on [PhoenixATLAS](https://github.com/ATLAS-experiment/PhoenixATLAS). This prototype has its own detector geometry and pixel artwork.
 

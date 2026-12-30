@@ -7,6 +7,8 @@ import { playRun } from './campaign-browser.mjs'
 import { playExtras } from './extra-browser.mjs'
 import { playShifts } from './shift-browser.mjs'
 import { playTowers } from './towers-browser.mjs'
+import { playSettings } from './settings-browser.mjs'
+import { playGestures } from './gesture-browser.mjs'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL ?? 'chrome' })
 const game = pathToFileURL('output/ParticleCrusher.html').href
@@ -98,6 +100,8 @@ try {
   await playExtras(browser, game)
   await playShifts(browser, game)
   await playTowers(browser, game)
+  await playSettings(browser, game)
+  await playGestures(browser, game)
   const page = await open(1440, 900)
   const click = (id) => page.locator('#' + id).click()
   const ready = () => page.locator('#collide:enabled').waitFor()

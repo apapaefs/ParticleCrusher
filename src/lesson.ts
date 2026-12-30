@@ -1,5 +1,6 @@
 import type { Stop } from './run.ts'
 import { Pixels, type Point } from './pixels.ts'
+import { Smooth } from './smooth.ts'
 
 const cyan = '#61e4ff',
   red = '#ff8198',
@@ -51,7 +52,11 @@ const guide: Record<Stop, Lesson> = {
  * bending and displacements here are exaggerated to make the idea visible. */
 function illustrate(stop: Stop) {
   const canvas = document.getElementById('diagram') as HTMLCanvasElement
-  const p = new Pixels(canvas.getContext('2d')!)
+  const smooth = document.documentElement.dataset.graphics === 'smooth'
+  canvas.width = smooth ? 840 : 210
+  canvas.height = smooth ? 264 : 66
+  const context = canvas.getContext('2d')!
+  const p = smooth ? new Smooth(context, 210, 66) : new Pixels(context)
   const c = p.ctx
   const ray = (from: Point, to: Point, color: string) => {
     p.line(from, to, color)
@@ -59,7 +64,7 @@ function illustrate(stop: Stop) {
     p.glow(...to, 6, color, 0.6)
   }
   const lab = (x: number, y: number, text: string, color = white) => {
-    c.font = '13px "Jersey 10", monospace'
+    c.font = smooth ? '600 8px system-ui, sans-serif' : '13px "Jersey 10", monospace'
     c.fillStyle = color
     c.fillText(text, x, y)
   }
