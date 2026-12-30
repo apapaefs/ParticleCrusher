@@ -87,9 +87,11 @@ The build uses the supplied gzip files and precomputed [rounds](simulation/round
 
 ### Publishing the game
 
-Run `npm run build:pages` to update both the offline file and `docs/index.html`. Commit the updated HTML alongside the source changes. The game runs entirely in the browser.
+Every push to `main` triggers [Publish to Cloudflare Pages](https://github.com/apapaefs/ParticleCrusher/actions/workflows/cloudflare.yml). GitHub builds the game from source after type checking and testing it. A separate job publishes the single HTML file to [particle-crusher.pages.dev](https://particle-crusher.pages.dev/) and checks that the public file matches the build. A failed build leaves the previous game online.
 
-The [live game](https://particle-crusher.pages.dev/) uses Cloudflare Pages Direct Upload. To publish an update, upload the `docs/` folder to the `particle-crusher` project as a production deployment. GitHub Pages is configured separately to publish the same folder from `main`. Pushing to GitHub alone leaves the Cloudflare site unchanged.
+To redeploy, choose **Run workflow** on `main`. The GitHub `production` environment restricts deployment to that branch and stores `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. To rotate the token, replace the latter secret with a Cloudflare account token that has only **Pages Write** permission.
+
+GitHub Pages is a separate mirror of `docs/`. To refresh that mirror, run `npm run build:pages` and commit `docs/index.html`. The Cloudflare workflow does not use this checked-in copy.
 
 ### Regenerate the answer key
 
