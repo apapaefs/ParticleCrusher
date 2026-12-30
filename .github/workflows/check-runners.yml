@@ -9,14 +9,20 @@ permissions:
 
 jobs:
   check:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-slim, macos-15]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-2025
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: test -s docs/index.html && grep -q '<title>Particle Crusher</title>' docs/index.html
+          sparse-checkout: docs
+      - name: Extract the game without changing line endings
+        shell: bash
+        run: |
+          mkdir site
+          git show HEAD:docs/index.html > site/index.html
+          grep -q '<title>Particle Crusher</title>' site/index.html
+          test "$(git hash-object --no-filters site/index.html)" = "$(git rev-parse HEAD:docs/index.html)"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
