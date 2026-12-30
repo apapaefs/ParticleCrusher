@@ -1,0 +1,22 @@
+name: Check Pages runners
+on:
+  push:
+    branches: [pages-workflow]
+    paths: ['.github/workflows/check-runners.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-slim, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: test -s docs/index.html && grep -q '<title>Particle Crusher</title>' docs/index.html
