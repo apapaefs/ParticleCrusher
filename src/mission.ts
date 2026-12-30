@@ -2,7 +2,7 @@ import { Hunt, reconstruct, pairMass, type Jet, type Round } from './game.ts'
 import type { EventRecord } from './model.ts'
 import type { EventDisplay } from './display.ts'
 import type { Pixels, Point } from './pixels.ts'
-import type { Campaign } from './campaign.ts'
+import type { Level } from './run.ts'
 import { charge } from './physics.ts'
 import type { Filters } from './filters.ts'
 import { coneRadius, drawCone, jetAxis } from './jet-cones.ts'
@@ -14,7 +14,16 @@ const el = (id: string) => document.getElementById(id)!
 const tag = el('submit') as HTMLButtonElement
 const letter = (index: number) => 'ABCDEF'[index]
 
+interface Director {
+  current: Pick<Level, 'stop' | 'hunt' | 'scanner'>
+  redraw(): void
+  lesson(): number
+  submit(): boolean
+  filtered(i: number): boolean
+}
+
 export class Mission {
+  onPracticeScore: (points: number) => void = () => {}
   private game?: Hunt
   private score = 0
   private rows: HTMLButtonElement[] = []
@@ -22,7 +31,7 @@ export class Mission {
   private display: EventDisplay
   private idleMessage = ''
   private radiative = false
-  private campaign?: Campaign
+  private campaign?: Director
   private singleTrack = false
   private targetCharges: number[] = []
   private filters: Filters
@@ -52,7 +61,8 @@ export class Mission {
     index: number,
     total?: number,
     radiative = false,
-    campaign?: Campaign,
+    campaign?: Director,
+    recalibrating = false,
   ) {
     this.campaign = campaign
     const stop = campaign?.current.stop
@@ -68,7 +78,7 @@ export class Mission {
     this.exploration = active ? undefined : event
     this.jets = single ? undefined : this.game?.jets
     this.targetCharges = []
-    this.filters.load(single ? 'tracks' : active ? 'hunt' : 'explore', !!campaign)
+    if (!recalibrating) this.filters.load(single ? 'tracks' : active ? 'hunt' : 'explore', !!campaign)
     if (campaign)
       campaign.redraw = () => {
         if (this.game === campaign.current.hunt) this.update()
@@ -77,8 +87,10 @@ export class Mission {
     document.body.classList.toggle('campaign', !!campaign)
     document.body.classList.toggle('singleTrack', !!single)
     for (const id of ['coach', 'routeMeter']) el(id).hidden = !campaign
+    for (const id of ['shiftScan', 'pass', 'miniPlot']) el(id).hidden = true
     el('vertexFilter').hidden = true
     el('scan').hidden = true
+    el('contract').hidden = true
     tag.classList.remove('cue')
     const headers = single
       ? [photon ? 'Light' : 'Track', mass ? 'Mass (GeV/c²)' : 'Kick (GeV/c)', photon ? 'Energy' : 'Charge']
@@ -158,6 +170,7 @@ export class Mission {
     const result = game.submit()
     if (result === 'hit') {
       this.score += reward
+      this.onPracticeScore(reward)
       this.celebrate()
       this.idleMessage = 'Correct!  +' + reward + ' points'
     } else if (result === 'split') this.idleMessage = 'Two b-jets, different Higgs!'
@@ -308,6 +321,7 @@ export class Mission {
     const center = project(0, 0, 0)
     const scale = this.display.host.clientWidth / p.w
     const placed: Point[] = []
+    const showReadout = !el('readout').hidden
     this.game.jets.forEach((jet, i) => {
       if (this.targets[i].hidden) return
       const end = this.singleTrack
@@ -323,7 +337,8 @@ export class Mission {
         const angle = direction + (Math.ceil((j % 12) / 2) * (j % 2 ? 1 : -1) * Math.PI) / 6
         const reach = gap + (Math.floor(j / 12) * 30) / scale
         x = Math.min(p.w - 22 / scale, Math.max(22 / scale, axis[0] + reach * Math.cos(angle)))
-        y = Math.min(p.h - 58 / scale, Math.max(78 / scale, axis[1] + reach * Math.sin(angle)))
+        const top = x * scale < 146 && showReadout ? 110 : 78
+        y = Math.min(p.h - 58 / scale, Math.max(top / scale, axis[1] + reach * Math.sin(angle)))
         if (this.filters.cones && j < 36 && Math.hypot(x - axis[0], y - axis[1]) < gap - 1) continue
         if (placed.every(([a, b]) => Math.max(Math.abs(x - a), Math.abs(y - b)) * scale > 36)) break
       }

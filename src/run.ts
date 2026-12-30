@@ -3,6 +3,26 @@ import { Hunt, pt, reconstruct } from './game.ts'
 import { charge } from './physics.ts'
 
 export type Stop = 'ggh' | 'diphoton' | 'gghh' | 'tevatron' | 'eic' | 'instanton'
+export type Mode = 'campaign' | 'mix' | 'fcc'
+export type Draw = { stop: Stop; index: number; choice?: 'low' | 'archived'; fcc?: boolean }
+export const chapters = ['First collisions', 'Clean sweep', 'Expert shift']
+
+// Each chapter uses different events. The first six include the beam choices.
+const nextChapters: Stop[] = [
+  'ggh',
+  'tevatron',
+  'gghh',
+  'eic',
+  'ggh',
+  'diphoton',
+  'ggh',
+  'tevatron',
+  'diphoton',
+  'eic',
+  'instanton',
+  'gghh',
+]
+const tour: Stop[] = ['ggh', 'gghh', 'ggh', 'gghh', 'ggh', 'gghh', 'ggh', 'gghh']
 
 export const stations: Record<
   Stop,
@@ -12,7 +32,7 @@ export const stations: Record<
     place: 'LHC',
     name: 'Higgs hunt',
     goal: 'FIND THE HIGGS',
-    clue: 'A jet is a spray of particles. Pair two jets with offset tracks. Aim for a combined mass near 125 GeV/c².',
+    clue: 'Pair jets with offset tracks. A Higgs has a mass near 125 GeV/c², but missed particles can lower your reading.',
     win: 'A Higgs broke into a bottom quark and its antimatter twin. You found their jets and earned a filter that can hide an extra collision.',
   },
   diphoton: {
@@ -26,7 +46,7 @@ export const stations: Record<
     place: 'LHC',
     name: 'Double Higgs',
     goal: 'MATCH TWO PAIRS',
-    clue: 'Each Higgs made two jets. Pair jets with offset tracks. Aim near 125 twice. Some energy can escape unseen.',
+    clue: 'Each Higgs made two jets. Pair jets with offset tracks. Missing energy can put both masses below 125 GeV/c².',
     win: 'You found two Higgs particles! The gluons carried only part of each proton’s energy.',
   },
   tevatron: {
@@ -40,7 +60,7 @@ export const stations: Record<
     place: 'EIC',
     name: 'Proton probe',
     goal: 'FIND THE ELECTRON',
-    clue: 'An electron bounced off a proton. Find the electron with the biggest sideways kick. It has negative charge.',
+    clue: 'Look for a negative track with a strong sideways kick. Inspect the particle if two kicks are close.',
     win: 'You found the electron! Its energy and direction help us estimate how much momentum one particle inside the proton carried.',
   },
   instanton: {
@@ -59,6 +79,7 @@ export type Level = {
   beams: string
   detail: string
   generated?: boolean
+  fcc?: boolean
   bonus: string
   pileup?: Set<number>
   filter?: boolean
@@ -68,24 +89,48 @@ export type Level = {
 /** One journey, either order through the two beam choices. Points cannot
  * go below 25 per find, even after unlimited retries. */
 export class Run {
+  readonly kind: Mode
+  constructor(kind: Mode = 'campaign') {
+    this.kind = kind
+  }
   cleared: Stop[] = []
   points = 0
   streak = 0
   receipts: number[] = []
   get filterUnlocked() {
-    return this.points >= 25
+    return this.kind !== 'campaign' || this.points >= 25
   }
   get scannerUnlocked() {
-    return this.points >= 200
+    return this.kind !== 'campaign' || this.points >= 200
   }
-  reward(hunt: Hunt, stop: Stop, assisted: boolean) {
+  get tutorial() {
+    return this.kind === 'campaign' && !this.cleared.length
+  }
+  get challenge() {
+    if (this.kind === 'mix') return 0
+    if (this.kind === 'fcc') return 2
+    return Math.floor(this.cleared.length / 6)
+  }
+  challengeBonus(hunt: Hunt, assisted: boolean, scanned: boolean) {
+    if (hunt.misses) return 0
+    if (this.challenge === 1) return 40
+    if (this.challenge === 2 && !assisted && !scanned) return 75
+    return 0
+  }
+  reward(hunt: Hunt, stop: Stop, assisted: boolean, scanned = false) {
     const combo = 10 * Math.min(this.streak, 3)
-    const skill = stop !== 'ggh' && !assisted ? 25 : 0
-    return hunt.reward + combo + skill + (stop === 'instanton' ? 100 : 0)
+    const skill = !this.tutorial && !assisted ? 25 : 0
+    return (
+      hunt.reward +
+      combo +
+      skill +
+      (stop === 'instanton' ? 100 : 0) +
+      this.challengeBonus(hunt, assisted, scanned)
+    )
   }
-  award(hunt: Hunt, stop: Stop, assisted: boolean) {
-    if (this.cleared.includes(stop)) return 0
-    const reward = this.reward(hunt, stop, assisted)
+  award(hunt: Hunt, stop: Stop, assisted: boolean, scanned = false) {
+    if (hunt.complete || this.complete) return 0
+    const reward = this.reward(hunt, stop, assisted, scanned)
     const result = hunt.submit()
     if (!result) return 0
     if (result !== 'hit') {
@@ -94,18 +139,55 @@ export class Run {
     }
     this.streak++
     this.points += reward
-    if (hunt.complete) {
+    if (hunt.complete && this.kind !== 'mix') {
       this.cleared.push(stop)
       this.receipts.push(this.points - this.receipts.reduce((s, n) => s + n, 0))
     }
     return reward
   }
   get complete() {
-    return this.cleared.length === 6
+    return this.kind !== 'mix' && this.cleared.length >= this.path.length
   }
   get path(): Stop[] {
+    if (this.kind === 'fcc') return tour
+    if (this.kind === 'mix') return []
     const order: Stop[] = this.cleared[2] === 'tevatron' ? ['tevatron', 'gghh'] : ['gghh', 'tevatron']
-    return ['ggh', 'diphoton', ...order, 'eic', 'instanton']
+    return ['ggh', 'diphoton', ...order, 'eic', 'instanton', ...nextChapters]
+  }
+  draw(replay: number, stop = this.path[this.cleared.length], choice?: Draw['choice']): Draw {
+    const n = this.cleared.length
+    const fcc = this.kind === 'fcc'
+    const index = this.tutorial ? 0 : replay + this.cleared.filter((s) => s === stop).length
+    if (n >= 6 && stop === 'eic' && n < 12) choice = 'low'
+    if (stop === 'gghh' && (n >= 6 || fcc)) choice = 'archived'
+    return { stop, index, choice, fcc }
+  }
+}
+
+/** Shuffle a bag of signatures, with independent event choices. These are play
+ * frequencies. The event generator weights do not enter the draw. */
+export class Mixture {
+  private bag: { stop: Stop; fcc: boolean }[] = []
+  private previous?: Stop
+  private samples = new Map<string, number>()
+  private random: () => number
+  constructor(random = Math.random) {
+    this.random = random
+  }
+  next(unlocked: boolean): Draw {
+    if (!this.bag.length) {
+      this.bag = (Object.keys(stations) as Stop[]).map((stop) => ({ stop, fcc: false }))
+      if (unlocked) this.bag.push({ stop: 'ggh', fcc: true }, { stop: 'gghh', fcc: true })
+    }
+    const other = this.bag.filter((v) => v.stop !== this.previous)
+    const choices = other.length ? other : this.bag
+    const pick = choices[Math.floor(this.random() * choices.length)]
+    this.bag.splice(this.bag.indexOf(pick), 1)
+    this.previous = pick.stop
+    const key = pick.stop + (pick.fcc ? '-fcc' : '')
+    const index = this.samples.get(key) ?? Math.floor(this.random() * 10000)
+    this.samples.set(key, index + 1)
+    return { ...pick, index, choice: pick.stop === 'eic' && this.random() < 0.5 ? 'low' : 'archived' }
   }
 }
 

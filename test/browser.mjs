@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { readFileSync } from 'node:fs'
 import { playRun } from './campaign-browser.mjs'
+import { playExtras } from './extra-browser.mjs'
+import { playShifts } from './shift-browser.mjs'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL ?? 'chrome' })
 const game = pathToFileURL('output/ParticleCrusher.html').href
@@ -92,6 +94,8 @@ async function checkFilters(page) {
 try {
   await playRun(browser, game, 390, 844, false, campaignCones)
   await playRun(browser, game, 1366, 768, true, campaignCones)
+  await playExtras(browser, game)
+  await playShifts(browser, game)
   const page = await open(1440, 900)
   const click = (id) => page.locator('#' + id).click()
   const ready = () => page.locator('#collide:enabled').waitFor()
@@ -165,6 +169,7 @@ try {
   await click('dismiss')
   await click('submit')
   assert.equal(await read('score'), '85 PTS')
+  assert.equal(await read('wallet'), '85')
   assert.equal(await read('goal'), 'HIGGS FOUND!')
   await click('collide')
   await ready()

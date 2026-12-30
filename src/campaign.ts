@@ -1,45 +1,52 @@
-import { level } from './levels.ts'
+import { Journey } from './journey.ts'
+import type { Career } from './career.ts'
 import { teach } from './lesson.ts'
-import { Run, stations, type Level, type Stop } from './run.ts'
+import { chapters, stations, type Mode, type Stop } from './run.ts'
 
 const el = (id: string) => document.getElementById(id)!
 const button = (id: string) => el(id) as HTMLButtonElement
 const map = el('map') as HTMLDialogElement
 const beamRoom = el('beamRoom') as HTMLDialogElement
 const letter = (i: number) => 'ABCDEF'[i]
-const bestKey = 'particle-crusher.best.v1'
-function readBest() {
-  try {
-    return Number(localStorage.getItem(bestKey)) || 0
-  } catch {
-    return 0
-  }
-}
-
 export class Campaign {
-  current!: Level
-  private run = new Run()
-  private replay = 0
-  private best = readBest()
-  private guided = true
-  private assisted = false
-  private message = ''
-  private loading = false
+  private journeys = { campaign: new Journey('campaign'), mix: new Journey('mix'), fcc: new Journey('fcc') }
+  private session = this.journeys.campaign
+  private career: Career
+  get run() {
+    return this.session.run
+  }
+  get current() {
+    return this.session.card
+  }
+  get reading() {
+    return this.session.reading
+  }
+  get mode() {
+    return this.run.kind
+  }
+  get loading() {
+    return !!this.request
+  }
+  onScore: () => void = () => {}
   private request?: AbortController
   private confirm = false
   showLevel: () => void = () => {}
   redraw: () => void = () => {}
   refilter: () => void = () => {}
 
-  constructor() {
+  constructor(career: Career) {
+    this.career = career
     button('explain').onclick = () => teach(this.current.stop)
     button('scan').onclick = () => {
       this.current.scanner = !this.current.scanner
+      if (this.current.scanner) this.session.scanned = true
+      this.session.save()
       this.redraw()
     }
     button('hint').onclick = () => {
-      this.guided = !this.guided
-      if (this.guided) this.assisted = true
+      this.session.guided = !this.session.guided
+      if (this.session.guided) this.session.assisted = true
+      this.session.save()
       this.redraw()
     }
     button('vertexFilter').onclick = () => {
@@ -54,30 +61,46 @@ export class Campaign {
       if (!this.confirm && !this.run.complete && this.run.points) {
         this.confirm = true
         el('mapInfo').textContent =
-          'Starting over clears this score and returns to the tutorial. Your best score stays saved.'
+          'Start the route again with zero score? You keep your shop points, purchases and best score.'
         el('restartRun').textContent = 'Start over'
         return
       }
       void this.open('ggh', undefined, true)
     }
-    beamRoom.onclose = () => {
-      this.request?.abort()
-      this.request = undefined
-    }
+    beamRoom.onclose = () => this.cancelLoad()
   }
 
-  async *source() {
-    this.current ??= await level('ggh', 0)
-    yield this.current.event
+  cancelLoad() {
+    this.request?.abort()
+    this.request = undefined
   }
 
-  private async open(stop: Stop, choice?: 'low' | 'archived', restart = false) {
+  async *source(mode: Mode) {
+    if (mode === 'fcc' && !this.career.fcc) throw Error('Unlock FCC-hh in the shop.')
+    const next = this.journeys[mode]
+    await next.start(this.career.fcc)
+    this.session = next
+    this.calibrate()
+    yield next.card.event
+  }
+
+  calibrate() {
+    this.session.calibrate(this.career.upgrades)
+  }
+
+  nextMix() {
+    if (this.mode === 'mix' && !this.loading) void this.open()
+  }
+
+  private async open(stop?: Stop, choice?: 'low' | 'archived', restart = false) {
     if (this.loading) return
-    this.loading = true
     const request = new AbortController()
     this.request = request
-    const nextReplay = this.replay + (restart && this.run.complete ? 1 : 0)
-    const loading = stop === 'gghh' && choice !== 'archived'
+    const next = restart ? new Journey(this.mode) : this.session
+    if (restart) next.replay = this.session.replay + Number(this.run.complete)
+    const draw =
+      this.mode === 'mix' ? next.mix.next(this.career.fcc) : next.run.draw(next.replay, stop, choice)
+    const loading = draw.stop === 'gghh' && !draw.fcc && draw.choice !== 'archived'
     const pending = beamRoom.open
     if (pending) {
       button('launch').disabled = true
@@ -88,16 +111,13 @@ export class Campaign {
         : 'Preparing collision…'
     }
     try {
-      const stage = await level(stop, stop === 'ggh' ? 0 : nextReplay, choice, request.signal)
+      const skip = this.mode === 'mix' && !this.current.hunt.complete
+      await next.load(draw, request.signal)
       if (request.signal.aborted) return
-      if (restart) {
-        this.replay = nextReplay
-        this.run = new Run()
-      }
-      this.guided = stop === 'ggh'
-      this.assisted = false
-      this.message = ''
-      this.current = stage
+      if (skip) next.run.streak = 0
+      this.journeys[next.run.kind] = next
+      this.session = next
+      next.save()
       if (pending) beamRoom.close()
       if (map.open) map.close()
       this.showLevel()
@@ -110,10 +130,9 @@ export class Campaign {
         button('launch').disabled = false
         button('useArchive').hidden = !loading
       } else if (map.open) el('mapInfo').textContent = why
-      else this.message = why
+      else this.session.message = why
     } finally {
-      this.loading = false
-      this.request = undefined
+      if (this.request === request) this.request = undefined
       if (pending) {
         el('beamPicks').inert = el('powerPicks').inert = false
         button('useArchive').disabled = false
@@ -130,29 +149,25 @@ export class Campaign {
 
   submit() {
     const { hunt, stop } = this.current
-    if (this.loading) return
+    if (this.loading) return false
     if (hunt.complete) {
-      if (this.run.complete) this.map()
-      else if (this.run.cleared.length === 1) void this.open('diphoton')
-      else if (this.run.cleared.length === 5) void this.open('instanton')
-      else this.beams()
+      const n = this.run.cleared.length
+      if (this.mode === 'mix') this.nextMix()
+      else if (this.run.complete) this.map()
+      else if (this.mode === 'campaign' && n >= 2 && n <= 4) this.beams()
+      else void this.open()
       return false
     }
     const split = hunt.selected.every((i) => hunt.keys[i] !== undefined)
-    const reward = this.run.award(hunt, stop, this.assisted)
+    const reward = this.run.award(hunt, stop, this.session.assisted, this.session.scanned)
+    this.session.save()
     if (reward) {
-      this.message =
+      this.career.earn(reward)
+      this.onScore()
+      this.session.message =
         '+' + reward + ' points' + (this.run.streak > 1 ? ' · ' + this.run.streak + ' in a row!' : '')
-      if (this.run.complete && this.run.points > this.best) {
-        this.best = this.run.points
-        try {
-          localStorage.setItem(bestKey, String(this.best))
-        } catch {
-          /* Privacy mode. */
-        }
-      }
     } else {
-      this.message = split
+      this.session.message = split
         ? 'Right jets, different Higgs.'
         : stop === 'eic'
           ? 'Try another track.'
@@ -166,10 +181,10 @@ export class Campaign {
   lesson() {
     const { stop, hunt, bonus, filter } = this.current
     const { selected, keys, complete } = hunt
-    const tutorial = stop === 'ggh'
+    const tutorial = this.session.tutorial
     const info = stations[stop]
-    const at = this.run.cleared.length - (complete ? 1 : 0)
-    const reward = this.run.reward(hunt, stop, this.assisted)
+    const at = this.session.position
+    const reward = this.run.reward(hunt, stop, this.session.assisted, this.session.scanned)
     const correct = keys.findIndex((key, i) => key !== undefined && !hunt.locked(i))
     const partner = keys.findIndex((key, i) => i !== correct && key === keys[correct])
     const selectedGood = selected.find((i) => keys[i] !== undefined)
@@ -181,36 +196,53 @@ export class Campaign {
       selectedGood !== undefined &&
       (hunt.required === 1 || selected.includes(second))
     const cue =
-      complete || !this.guided || match
+      complete || !this.session.guided || match
         ? -1
         : (selected.find((i) => i !== first) ?? (selected.length ? second : first))
     const progress = selectedGood === undefined ? 1 : match ? 3 : 2
-    el('round').textContent = 'LEVEL ' + (at + 1) + ' / 6'
-    ;[...el('routeMeter').children].forEach((bar, i) => {
+    const mix = this.mode === 'mix'
+    const count = this.run.path.length
+    el('round').textContent = mix
+      ? 'MIX · ' + (at + 1)
+      : (this.mode === 'fcc' ? 'FCC ' : 'LEVEL ') + (at + 1) + ' / ' + count
+    const meter = el('routeMeter')
+    meter.hidden = mix
+    if (meter.childElementCount !== count)
+      meter.replaceChildren(...Array.from({ length: count }, () => document.createElement('i')))
+    ;[...meter.children].forEach((bar, i) => {
       bar.className = i < at || (i === at && complete) ? 'won' : i === at ? 'here' : ''
     })
+    const extra = this.run.challengeBonus(hunt, this.session.assisted, this.session.scanned)
+    el('contract').hidden = complete || !this.run.challenge
+    el('contract').textContent = extra
+      ? extra === 40
+        ? '+40 · First try'
+        : '+75 · First try without hint or scan'
+      : 'Bonus missed · Keep playing'
     el('score').textContent = this.run.points + ' PTS'
     el('goal').textContent = complete
       ? this.run.complete
         ? 'RUN COMPLETE!'
-        : 'LEVEL CLEAR!'
+        : mix
+          ? 'EVENT CLEAR!'
+          : 'LEVEL CLEAR!'
       : hunt.solved.length
         ? 'FIND THE SECOND PAIR'
         : info.goal
     el('lesson').textContent = complete
       ? 'DISCOVERY'
-      : tutorial && this.guided
+      : tutorial && this.session.guided
         ? 'TUTORIAL ' + progress + ' / 3'
         : info.name.toUpperCase()
     el('hint').hidden = complete
-    el('hint').textContent = this.guided
+    el('hint').textContent = this.session.guided
       ? tutorial
         ? 'Skip tutorial'
         : 'Hide hint'
       : tutorial
         ? 'Tutorial'
         : 'Hint'
-    el('hint').setAttribute('aria-pressed', String(this.guided))
+    el('hint').setAttribute('aria-pressed', String(this.session.guided))
     el('hint').title = tutorial
       ? 'Turn the guided lesson on or off'
       : 'Solve unaided for 25 extra points per find'
@@ -229,13 +261,27 @@ export class Campaign {
       : info.clue
     if (complete) {
       clue = info.win
-      if (stop === 'gghh' || stop === 'tevatron')
+      if ((mix || at >= 6 || this.mode === 'fcc') && stop === 'ggh')
+        clue = 'You matched two jets from one Higgs. Some decay products can escape the detector.'
+      if ((mix || at >= 6) && stop === 'diphoton')
+        clue = 'The two photons trace back to the same Higgs. Energy resolution affects the mass you see.'
+      if (this.mode === 'campaign' && at < 5 && (stop === 'gghh' || stop === 'tevatron'))
         clue +=
           this.run.cleared.length === 4
             ? ' You unlocked the Electron-Ion Collider!'
             : ' Try the other beam next.'
       if (bonus) clue += ' ' + bonus
-    } else if (this.guided) {
+      if (tutorial)
+        clue =
+          'You found the Higgs! Your points also go into the shop. From now on the detector can miss particles and blur their measurements.'
+      if (this.mode === 'campaign' && at === 5)
+        clue =
+          'First six clear! Next, earn 40 extra points for each first try. Visit the shop to sharpen your measurements.'
+      if (this.mode === 'campaign' && at === 11)
+        clue = 'Final chapter! Earn 75 extra for a first try without a hint or mass scan.'
+      if (this.run.complete)
+        clue += this.mode === 'fcc' ? ' FCC tour complete!' : ' Try Event Mix for a new order every time.'
+    } else if (this.session.guided) {
       if (tutorial) {
         if (!selected.length)
           clue =
@@ -270,10 +316,10 @@ export class Campaign {
         ? chosen + ' · ' + hunt.mass.toFixed(1) + ' GeV/c²'
         : selected.length
           ? chosen + (hunt.required === 1 ? ' · Ready to tag' : ' + ?  ·  Pick a partner')
-          : this.message ||
+          : this.session.message ||
             (hunt.required === 1
               ? 'Select a track'
-              : tutorial && this.guided
+              : tutorial && this.session.guided
                 ? 'Tap the robot for help'
                 : 'Select two letters')
     el('feedback').textContent = feedback
@@ -282,15 +328,21 @@ export class Campaign {
     submit.textContent = complete
       ? this.run.complete
         ? 'SEE RESULTS'
-        : at === 1 || at === 2
-          ? 'ZOOM INTO BEAMS'
-          : at === 3
-            ? 'SET ENERGY'
-            : at === 4
-              ? 'BONUS LEVEL'
-              : 'NEXT LEVEL'
+        : mix
+          ? 'NEXT EVENT'
+          : this.mode === 'fcc'
+            ? 'NEXT COLLISION'
+            : at === 1 || at === 2
+              ? 'ZOOM INTO BEAMS'
+              : at === 3
+                ? 'SET ENERGY'
+                : at === 4
+                  ? 'BONUS LEVEL'
+                  : at === 5 || at === 11
+                    ? 'NEXT CHAPTER'
+                    : 'NEXT LEVEL'
       : (hunt.required === 1 ? 'TAG TRACK' : 'TAG PAIR') + '  +' + reward
-    submit.classList.toggle('cue', this.guided && match && !complete)
+    submit.classList.toggle('cue', this.session.guided && match && !complete)
     return cue
   }
 
@@ -298,34 +350,53 @@ export class Campaign {
     this.confirm = false
     const { run } = this
     const complete = run.complete
-    el('mapTitle').textContent = complete ? 'RUN COMPLETE!' : 'COLLIDER RUN'
+    const fcc = this.mode === 'fcc'
+    const start = fcc ? 0 : Math.floor(this.session.position / 6) * 6
+    el('mapTitle').textContent = complete ? 'RUN COMPLETE!' : fcc ? 'FCC-hh TOUR' : 'COLLIDER RUN'
+    el('mapChapter').textContent = fcc
+      ? '100 TeV · 8 collisions'
+      : 'Chapter ' +
+        (start / 6 + 1) +
+        ' / 3 · ' +
+        chapters[start / 6] +
+        ' · ' +
+        run.cleared.length +
+        '/18 cleared'
     el('totalScore').textContent = run.points + ' PTS'
-    el('best').textContent = 'Best ' + this.best
+    el('best').textContent = 'Best ' + this.session.best
     el('gearFilter').textContent = 'Vertex filter ' + (run.filterUnlocked ? '✓' : '· 25 pts')
     el('gearScan').textContent = 'Mass scan ' + (run.scannerUnlocked ? '✓' : '· 200 pts')
     el('gearFilter').classList.toggle('earned', run.filterUnlocked)
     el('gearScan').classList.toggle('earned', run.scannerUnlocked)
     const stops = run.path
-    if (this.current.stop === 'tevatron' && run.cleared.length === 2)
+    if (!fcc && this.current.stop === 'tevatron' && run.cleared.length === 2)
       [stops[2], stops[3]] = ['tevatron', 'gghh']
+    el('itinerary').style.counterReset = 'stop ' + start
     el('itinerary').replaceChildren(
-      ...stops.map((stop, i) => {
+      ...stops.slice(start, start + (fcc ? 8 : 6)).map((stop, index) => {
+        const i = start + index
         const row = document.createElement('li')
         const station = stations[stop]
         const done = run.receipts[i] !== undefined
-        const current = this.current.stop === stop
+        const current = this.session.position === i
         row.className = done ? 'won' : current ? 'here' : ''
         const name = document.createElement('span')
         const score = document.createElement('span')
         name.textContent = station.name
-        score.textContent = done ? '+' + run.receipts[i] : current ? 'Playing' : station.place
+        score.textContent = done
+          ? '+' + run.receipts[i]
+          : current
+            ? 'Playing'
+            : fcc
+              ? 'FCC-hh'
+              : station.place
         row.append(name, score)
         return row
       }),
     )
     el('mapInfo').textContent = complete
-      ? 'Six levels cleared. Play again for different collisions and a new Higgs pair.'
-      : 'Start at 100 per find. Misses cost 15 down to 25. A streak adds up to 30. After the tutorial, earn 25 extra per find without hints. The final bonus adds 100.'
+      ? 'All ' + stops.length + ' levels cleared! Play again or choose Event Mix to keep earning shop points.'
+      : 'Earn 100 per find, up to 30 for a streak and 25 for playing unaided after the tutorial. Each miss costs 15 down to 25. The shop spends points without lowering your score.'
     el('restartRun').textContent = complete ? 'Play again' : 'Restart run'
     el('resumeRun').textContent = complete ? 'Review event' : 'Resume'
     map.showModal()

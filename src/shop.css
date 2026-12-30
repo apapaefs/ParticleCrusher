@@ -1,0 +1,223 @@
+#shop {
+  width: min(680px, calc(100vw - 16px));
+  max-width: none;
+  max-height: calc(100svh - 16px);
+  padding: 0;
+  scroll-padding: 106px 0 12px;
+  overscroll-behavior: contain;
+  background: linear-gradient(160deg, #1a2c47, #0d182a 90%);
+  box-shadow:
+    0 6px #050914,
+    0 20px 70px #0009;
+  font-size: 13px;
+}
+
+#shop .shopHead {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 7px 16px;
+  align-items: center;
+  padding: 18px 22px 14px;
+  background: #101c31;
+  border-bottom: 1px solid var(--border);
+}
+#shopTitle {
+  font-size: 38px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 3px #324465;
+}
+#closeShop {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+.shopWallet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffdc80;
+  font: 400 29px/1 var(--pixel);
+  white-space: nowrap;
+}
+.shopWallet svg {
+  width: 24px;
+  height: 24px;
+}
+#shop p {
+  margin: 0;
+  line-height: 1.4;
+}
+#shopStatus {
+  grid-column: 1/-1;
+}
+#shopStatus.purchased {
+  color: var(--mint);
+}
+.shopItem {
+  --tint: var(--cyan);
+  display: grid;
+  grid-template-areas: 'sprite label action' 'sprite use action' 'sprite stat action';
+  grid-template-columns: 74px 1fr 132px;
+  gap: 5px 16px;
+  align-items: center;
+  margin: 0 22px;
+  padding: 14px 0;
+}
+.shopItem + .shopItem {
+  border-top: 1px solid var(--border);
+}
+.shopItem[data-item='calorimeter'] {
+  --tint: #ffba68;
+}
+.shopItem[data-item='vertex'] {
+  --tint: var(--mint);
+}
+.shopItem[data-item='fcc'] {
+  --tint: #d7bcff;
+  padding-inline: 22px;
+  margin: 0;
+  background: linear-gradient(110deg, #322959, #1b203d);
+  border-color: #68518f;
+}
+.shopItem > svg {
+  grid-area: sprite;
+  width: 100%;
+  height: auto;
+  border: 1px solid color-mix(in srgb, var(--tint) 25%, #0c1932);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(transparent 0 3px, #030f1f45 3px 4px),
+    radial-gradient(color-mix(in srgb, var(--tint) 18%, #0a162b), #0a1326);
+  box-shadow: inset 0 0 0 3px #0e162a;
+}
+.shopName {
+  grid-area: label;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shopName h3 {
+  margin: 0;
+  font: 400 28px/0.95 var(--pixel);
+}
+.shopName span {
+  color: var(--tint);
+  white-space: nowrap;
+  font-size: 12px;
+}
+.shopName span:empty {
+  display: none;
+}
+.shopItem p {
+  grid-area: use;
+}
+.shopSpec {
+  grid-area: stat;
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--tint);
+}
+.shopSpec span:first-child,
+.shopNotes {
+  color: var(--sub);
+}
+.shopSpec strong {
+  color: #fff;
+}
+.shopAction {
+  grid-area: action;
+  display: grid;
+  text-align: center;
+  font-size: 12px;
+  color: #b7c7df;
+}
+.shopAction span:not(:empty) {
+  margin-top: 4px;
+}
+#shop .shopAction button {
+  height: 40px;
+  padding: 0 5px;
+  background: var(--mint);
+  border-color: #a6f9e3;
+  box-shadow: inset 0 -3px #39b69b;
+  color: #102431;
+  font-size: 23px;
+}
+#shop .shopAction button:hover:enabled {
+  filter: brightness(1.13);
+}
+#shop .shopAction button:disabled {
+  opacity: 1;
+  color: #b9c9e2;
+  background: #1c2b43;
+  border-color: #3c526f;
+  box-shadow: none;
+}
+#shop #playFcc,
+#shop #buyFcc:enabled {
+  background: #cfb8ff;
+  border-color: #eadbff;
+  box-shadow: inset 0 -3px #9379dd;
+}
+.shopNotes {
+  padding: 12px 22px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+.shopNotes summary {
+  cursor: pointer;
+  color: var(--cyan);
+  width: fit-content;
+  padding-block: 6px;
+}
+#shop details p + p {
+  margin-top: 8px;
+}
+@media (max-width: 560px) {
+  #shop {
+    font-size: 12px;
+  }
+  #shop .shopHead {
+    padding: 12px;
+    gap: 6px;
+  }
+  #shopTitle {
+    font-size: clamp(24px, 7.5vw, 32px);
+  }
+  .shopWallet {
+    font-size: 23px;
+    gap: 4px;
+  }
+  .shopWallet svg {
+    width: 18px;
+    height: 18px;
+  }
+  .shopItem {
+    grid-template-columns: 48px 1fr 110px;
+    grid-template-areas: 'sprite label label' 'sprite use use' 'stat stat action';
+    margin: 0 12px;
+    padding-block: 10px;
+    gap: 4px 10px;
+  }
+  .shopItem[data-item='fcc'] {
+    padding-inline: 12px;
+  }
+  .shopName h3 {
+    font-size: 23px;
+  }
+  .shopSpec {
+    flex-direction: column;
+    gap: 1px;
+  }
+  #shop .shopAction button {
+    font-size: 20px;
+    height: 36px;
+  }
+  .shopNotes {
+    padding: 10px 12px;
+  }
+}

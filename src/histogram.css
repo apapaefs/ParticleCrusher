@@ -1,0 +1,138 @@
+.histChart {
+  --bar: var(--cyan);
+  color: #abbfda;
+  background: #0a1427;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font:
+    500 11px/1.2 'IBM Plex Mono',
+    monospace;
+  padding: 7px 9px;
+}
+.histKey,
+.histKey > span,
+.histCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.histKey {
+  color: #d7e5fd;
+  flex-wrap: wrap;
+}
+.histGuess,
+.histOutside {
+  color: #ffc078;
+}
+.histOutside:not(:empty) {
+  margin-top: 5px;
+}
+.histPlot {
+  position: relative;
+  display: flex;
+  height: 61px;
+  margin: 10px 0 23px 15px;
+  box-shadow: -1px 1px #7188a5;
+}
+.histPlot[role='slider'] {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.histPlot:focus-visible {
+  outline: 1px solid var(--cyan);
+}
+.histTick {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed #2c4260;
+  text-indent: -16px;
+  line-height: 0;
+  pointer-events: none;
+}
+.histTick:first-child {
+  border-color: transparent;
+}
+.histBin {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding-right: 1px;
+}
+.histBin > i {
+  flex: 1;
+  background: linear-gradient(#d8f6ff 0 2px, var(--bar) 2px, color-mix(in srgb, var(--bar) 58%, #102445));
+}
+.histBin > span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.histBin > span::before {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 4px;
+  margin: 0 auto 2px;
+  background: #7188a5;
+}
+.histMarker {
+  position: absolute;
+  height: 100%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #ffa560;
+  box-shadow: 0 0 0 1px #40271cb0;
+  pointer-events: none;
+}
+.histMarker::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -5px;
+  width: 10px;
+  height: 7px;
+  background: #ffc078;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 33%,
+    80% 33%,
+    80% 66%,
+    60% 66%,
+    60% 100%,
+    40% 100%,
+    40% 66%,
+    20% 66%,
+    20% 33%,
+    0 33%
+  );
+}
+.histComparison .histPlot {
+  height: 130px;
+}
+.histComparison .histMarker {
+  background: repeating-linear-gradient(#ffa560 0 4px, transparent 4px 8px);
+  box-shadow: none;
+}
+.histComparison .histBin > i:first-child,
+.histBasic {
+  --bar: #b092ff;
+}
+.histComparison .histBin > i:nth-child(2),
+.histUpgraded {
+  --bar: var(--mint);
+}
+.histBasic::before,
+.histUpgraded::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  background: var(--bar);
+}

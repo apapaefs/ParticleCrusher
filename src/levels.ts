@@ -2,6 +2,7 @@ import { campaignEvent, higgsPhotons, beams } from './campaign-events.ts'
 import { samples } from './samples.ts'
 import { fileSource } from './sources.ts'
 import { browserBatch } from './wasm-source.ts'
+import { browserJets } from './browser-jets.ts'
 import { readHepMC } from './hepmc.ts'
 import { Hunt, reconstruct, type Channel } from './game.ts'
 import { bjorken, candidates, leptonHunt, overlay, singles, type Level, type Stop } from './run.ts'
@@ -19,13 +20,16 @@ export async function level(
   index: number,
   choice?: 'low' | 'archived',
   signal?: AbortSignal,
+  saved?: string,
 ): Promise<Level> {
   const lhc = { stop, beams: beams.diphoton, detail: 'Herwig 7 · proton + proton', bonus: '' }
   switch (stop) {
     case 'ggh':
     case 'gghh': {
       const data =
-        stop === 'gghh' && choice !== 'archived' ? await freshPair(signal!) : await archived(stop, index)
+        stop === 'gghh' && choice !== 'archived'
+          ? await freshPair(signal!, saved)
+          : await archived(stop, index)
       const { event, jets } = data
       const hunt = new Hunt(reconstruct(event, jets))
       if (hunt.target !== (stop === 'gghh' ? 2 : 1)) throw Error('Missing Higgs pair.')
@@ -75,7 +79,11 @@ export async function level(
   }
 }
 
-async function freshPair(signal: AbortSignal) {
+async function freshPair(signal: AbortSignal, saved?: string) {
+  if (saved) {
+    const [event] = readHepMC(saved)
+    return { event, jets: browserJets(event), seed: Number(saved.match(/^A 0 seed (\d+)/m)?.[1]) }
+  }
   const batch = await browserBatch('gghh', signal)
   const packet = batch.events[0]
   if (!packet?.jets?.length) throw Error('No resolved pairs. Retry with a new seed.')

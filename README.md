@@ -10,7 +10,7 @@ For offline play, open **?** in the game and choose **Download game**. Open the 
 
 ## Play
 
-**Collider Run** opens by default. The first three prompts walk you through a collision. Tap a glowing letter or its row to light up a spray of particles called a jet. Pick its partner and press **Tag pair**. The robot opens a short illustrated lesson at every level. You can turn the tutorial off, ask for a hint or use **Run map** to restart.
+**Collider Run** opens by default. The first three prompts walk you through a collision. Tap a glowing letter or its row to light up a spray of particles called a jet. Pick its partner and press **Tag pair**. The robot opens a short illustrated lesson at every level. Use **Hint** for a nudge or **Run map** to review the current chapter. There are 18 levels in three chapters.
 
 | Level                      | What you do                                                                                                                                                            |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -19,12 +19,53 @@ For offline play, open **?** in the game and choose **Download game**. Open the 
 | 3 and 4 · Choose the order | Zoom into the beams. Choose two gluons to generate a Higgs pair on the device and match four jets. Choose a quark and antiquark to hunt for two muons at the Tevatron. |
 | 5 · Proton probe           | Choose a 63 or 141 GeV electron–proton collision at the EIC. The outgoing electron gives an estimate of the momentum fraction carried by the struck parton.            |
 | 6 · Instanton bonus        | Find a proton and an antiproton in a simulated QCD instanton event. This is a hypothetical process. That pair alone is common in ordinary collisions.                  |
+| 7–12 · Clean sweep         | Apply the same skills to new events, including a lower-energy EIC collision. Each first-try find pays 40 extra points.                                                 |
+| 13–18 · Expert shift       | Tackle new collisions and finish with two Higgs bosons. Earn 75 extra for a first-try find without a hint or mass scan.                                                |
 
-Each find starts at 100 points and loses 15 per miss down to 25. Consecutive successes add 10, 20 and then 30 points per find. Solving without a hint after level one adds 25 per find. The finale adds 100. At 25 points the vertex filter becomes available in the photon level. At 200 points the mass scanner lets you compare possible partners in the two beam levels. The best score is saved in this browser when local storage is available.
+Each find starts at 100 points and loses 15 per miss down to 25. Consecutive successes add 10, 20 and then 30 points per find. Solving without a hint after level one adds 25 per find. The instanton bonus adds 100. At 25 points the vertex filter becomes available in the photon level. At 200 points the mass scanner lets you compare possible partners in the two beam levels. A scan preserves the 25-point bonus but costs the expert bonus.
 
 The run combines [selected native Herwig events](simulation/campaign/README.md) with a fresh WebAssembly Higgs pair. A saved pair is available from the beam screen. For free play, choose **Higgs hunt**, **Higgs pairs**, or an event source in the menu. **Inspect** pauses the collision so you can zoom, pan and check individual tracks.
 
-Each built-in Higgs challenge has six rounds. A correct pair earns 100 points, reduced by 15 per miss to a minimum of 25. **Next event** advances even if you have not solved the current event. **Restart** or switching modes starts a fresh score. The **QCD instanton** and **Toy pp** modes are for exploration.
+The **Higgs hunt** and **Higgs pairs** practice modes each have six rounds. A correct pair earns 100 points, reduced by 15 per miss to a minimum of 25. **Next event** advances even if you have not solved the current event. Restarting a practice challenge starts a fresh score. The **QCD instanton** and **Toy pp** modes are for exploration.
+
+## Upgrade shop
+
+Every point scored, including in practice, also goes into the [shop balance](output/Upgrade-Shop.png). Spending leaves the run score and unlocked tools intact. On the first collision you see the ideal particle record. After that, some particles go undetected and measurements fluctuate. The **Seen** count is the number found before the display cuts. In **Inspect** the source row distinguishes measurements from generator information. The tutorial, practice modes and file viewer keep the original event values.
+
+| Purchase                 | Cost in points | What changes                                                                                                                                                                        |
+| ------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tracker                  | 100, then 300  | Peak efficiency for charged particles rises from 86% to 94% to 99%. The sideways momentum measurement improves.                                                                     |
+| Calorimeter              | 125, then 350  | Peak efficiency for neutrals rises from 85% to 94% to 99%. Photon and neutral hadron energies become more precise.                                                                  |
+| Vertex sensor            | 175, then 400  | Typical central high-momentum offset error falls from 55 to 25 to 10 µm. This reduces false signs of a displaced decay.                                                             |
+| Future Circular Collider | 1,200          | Unlock the [FCC-hh tour](simulation/fcc/README.md) with eight native Herwig 7 events at 100 TeV, alternating single and double Higgs production. The expert bonus applies here too. |
+
+The [game detector](simulation/detector.md) uses illustrative settings. Each labelled object keeps its leading particle so even a basic detector leaves the puzzle playable. An upgrade measures the same collision again with the same random draws. Watch how the number of particles, jet masses and offset counts change. A single mass estimate can move further from 125 even with a better detector.
+
+**Event Mix** shuffles a set of six challenges, one per signature from the first chapter. Buying FCC-hh adds a single and a double Higgs event at 100 TeV to each new set. **Shuffle** skips an event and breaks your streak if the puzzle was still open. Events come from selected archives and the frequency of each challenge is a game choice. Use `#mix` to open this mode directly or `#fcc` to resume an unlocked tour.
+
+The browser saves equipment, the point balance, best scores and checkpoints for Collider Run and the FCC tour. Restarting a route keeps purchases. Event Mix starts a new session on reload. With browser storage blocked, progress lasts until the page closes or reloads.
+
+## Trigger Challenge and Mass Peak
+
+Both modes are available immediately from the menu. Each shift draws a shuffled sample without replacement. You can pause, inspect **measured** particles and buy detector upgrades. The game hides the event history until the shift is scored. Your browser saves the shift after each decision. **Shift log** shows progress, then opens the results. Tap a result to replay that collision with your current equipment. Replays preserve your choices, original readings and score. Start a **New shift** from the results to play for more points.
+
+### [Trigger Challenge](https://particle-crusher.pages.dev/#trigger)
+
+You have room for four of twelve collisions. **Save** events that might contain a Higgs decay to two bottom quarks and **Pass** on the others. Look for two jets with offset tracks. Tap a jet with **Mass scan** on to compare the possible pair masses. A mass near 125 GeV/c² is promising. Missing particles can pull it lower. Ordinary jet events can also contain bottom quarks.
+
+Every shift includes three Higgs events and nine backgrounds. After the last decision, see what fraction of Higgs events you caught and what fraction of your saves contained a Higgs. Each Higgs saved pays 100 points, plus 25 per Higgs if you stored no background. See the [jet samples and cuts](simulation/trigger/README.md).
+
+### [Build the Mass Peak](https://particle-crusher.pages.dev/#peak)
+
+Pick a pair of photons in each of 18 collisions. The two with the largest sideways kicks are good candidates. **Add pair** enters the measured mass in a histogram with bins 5 GeV/c² wide. Pairs outside the range count separately. Twelve simulated Higgs decays and six direct photon pairs make up each shift. The [photon selection](simulation/peak/README.md) uses no narrow mass cut.
+
+Mark the peak by tapping the chart or using the arrow keys. You earn 10 points for each correct pair, including direct photon pairs. A guess from 120 through 130 GeV/c² earns the **Peak Finder** badge and 150 points. Compare the same choices with the basic and fully upgraded calorimeters, even if you have yet to buy the equipment. The review reports the root mean square deviation from 125.25 GeV/c² for your correctly paired Higgs events. **Your readings** switches back to the data you recorded.
+
+![Comparing the same photon pairs with two calorimeters](output/Mass-Peak.png)
+
+Both modes use selected native Herwig 7 events from 13.6 TeV proton collisions. The mix favours Higgs events for teaching. Scores and peak heights describe the game sample and cannot establish rates or discovery significance.
+
+See [ideas for future challenges](GAMEPLAY.md) for the next proposals.
 
 ## Herwig 7 Lite in the browser
 
@@ -90,7 +131,7 @@ The offline and live challenges use [FastJet](https://www.fastjet.fr/) with the 
 
 The answer key uses the event history. Each b or b̄ daughter must have a distinct terminal bottom hadron with pT > 5 GeV/c among its descendants. The nearest hadron must lie within ΔR < 0.4 of the quark. The nearest candidate jet must be within ΔR < 0.4 of both, contain at least one hadron decay product and be unique to that daughter. Here ΔR uses η and φ. A correct pair has two matches to the same parent Higgs. The visible mass provides a clue and can differ from the parent mass.
 
-The **Displaced** column takes inspiration from [displaced-track flavour tagging](https://atlas.cern/updates/briefing/gn2-jet-flavour-tagging/). It counts charged jet constituents with pT ≥ 0.5 GeV/c and |d₀| > 0.1 mm. We estimate |d₀| from the production tangent, |x pᵧ − y pₓ| / pT, with the original vertex coordinates in mm. There is no track fit, smearing or efficiency model. The display controls never change the candidate jets, offsets or scores.
+The **Displaced** column takes inspiration from [displaced-track flavour tagging](https://atlas.cern/updates/briefing/gn2-jet-flavour-tagging/). It counts charged jet constituents with pT ≥ 0.5 GeV/c and |d₀| > 0.1 mm. We estimate |d₀| from the production tangent, |x pᵧ − y pₓ| / pT, with the original vertex coordinates in mm. In measured rounds we apply the vertex sensor error before taking the absolute value. The same candidate letters and answer keys apply across detector upgrades. Display filters do not affect scoring.
 
 ## Load an event sample
 
@@ -134,7 +175,7 @@ npm run test:wasm
 
 The normal build includes Herwig 7 Lite in the source menu. Use `npm run build:wasm` to also create `output/ParticleCrusher-Herwig7.html` which opens directly in the browser Higgs-pair challenge. The regular page supports the same start mode with the `#wasm` URL fragment.
 
-The build uses the supplied gzip files and precomputed [rounds](simulation/rounds.json). It produces `output/ParticleCrusher.html`. The tests cover both file formats, gzip streaming, event conservation, field reversal, time of flight, displaced vertices and detector boundaries. The browser checks exercise the offline file, pause and resume, track selection, touch zoom, file switching and several viewport sizes.
+The build uses the supplied gzip files and precomputed [rounds](simulation/rounds.json). It produces `output/ParticleCrusher.html`. The tests cover both file formats, gzip streaming, event conservation, field reversal, time of flight, displaced vertices and detector boundaries. The browser checks exercise both paths through the 18 levels, saved progress, Event Mix, shop purchases, all eight FCC levels, the four-slot trigger and the interactive mass histogram. They also cover offline generation, playback, track selection, touch zoom and file switching at several viewport sizes.
 
 For the optional native checks, set `HERWIG_PREFIX` before `npm test` to reproduce all twelve archived answers with FastJet. With `npm run live` running, use `npm run test:live` in a second terminal to exercise all five processes in Chrome, including scoring, downloads, inspection, cancellation and retry.
 

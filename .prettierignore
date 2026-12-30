@@ -3,3 +3,6 @@ docs/index.html
 tmp/
 simulation/wasm/full/shower.mjs
 simulation/campaign/samples.json
+simulation/fcc/samples.json
+simulation/trigger/samples.json
+simulation/peak/samples.json

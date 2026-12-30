@@ -4,7 +4,11 @@ import { charge, tracks } from './physics.ts'
 import { fileSource, toySource, type EventSource } from './sources.ts'
 import { Mission } from './mission.ts'
 import { Campaign } from './campaign.ts'
-import { stations } from './run.ts'
+import { Challenges } from './challenges.ts'
+import type { ShiftMode } from './shift.ts'
+import { stations, type Mode } from './run.ts'
+import { Career } from './career.ts'
+import { Shop } from './shop.ts'
 import { samples, sampleSource } from './samples.ts'
 import { impact, pt as transverse, type Channel } from './game.ts'
 import { navigation } from './navigation.ts'
@@ -19,16 +23,22 @@ const file = el('file') as HTMLInputElement
 const list = el('particle') as HTMLSelectElement
 const guide = el('guide') as HTMLDialogElement
 const display = new EventDisplay()
-const campaign = new Campaign()
+const career = new Career()
+const campaign = new Campaign(career)
+const challenges = new Challenges(career)
+const review = el('review') as HTMLDialogElement
+challenges.show = (value, index) => void advance(challenges.source(value, index), value)
+challenges.onScore = wallet
 const map = el('map') as HTMLDialogElement
 const lesson = el('lessonGuide') as HTMLDialogElement
 const beams = el('beamRoom') as HTMLDialogElement
-campaign.showLevel = () => void begin('campaign')
+campaign.showLevel = () => void begin(campaign.mode)
 campaign.refilter = propagate
 const channel = el('channel') as HTMLSelectElement
 const liveProcess = el('liveProcess') as HTMLSelectElement
 const localGuide = el('localGuide') as HTMLDialogElement
 const wasmGuide = el('wasmGuide') as HTMLDialogElement
+const shopPanel = el('shop') as HTMLDialogElement
 const local =
   document.documentElement.hasAttribute('data-live-herwig') &&
   location.protocol === 'http:' &&
@@ -46,7 +56,7 @@ const filters = new Filters(frame.hidden, () => {
 const mission = new Mission(display, filters, notice)
 let event: EventRecord, source: EventSource | LiveStream, sourceFile: File | undefined
 let waiting: LiveStream | undefined
-let mode: Channel | 'toy' | 'file' | 'live' | 'wasm' | 'campaign' = 'campaign',
+let mode: Channel | 'toy' | 'file' | 'live' | 'wasm' | Mode | ShiftMode = 'campaign',
   lastRound = false
 let field = 2,
   speed = 1,
@@ -54,6 +64,49 @@ let field = 2,
   inspecting = false,
   finished = false,
   busy = false
+const journey = (value: string): value is Mode => value === 'campaign' || value === 'mix' || value === 'fcc'
+const shift = (value: string): value is ShiftMode => value === 'trigger' || value === 'peak'
+const director = () => (journey(mode) ? campaign : shift(mode) ? challenges : undefined)
+const blind = () => shift(mode) && !challenges.current.complete
+function wallet() {
+  el('wallet').textContent = career.balance.toLocaleString('en-US')
+  el('fccOption').textContent = career.fcc ? 'FCC tour' : 'FCC tour · Locked'
+}
+campaign.onScore = wallet
+mission.onPracticeScore = (points) => {
+  career.earn(points)
+  wallet()
+}
+wallet()
+const shop = new Shop(
+  career,
+  (id) => {
+    wallet()
+    if (id === 'fcc') return ''
+    const active = director()
+    if (active?.reading) {
+      const before = active.reading
+      active.calibrate()
+      const after = active.reading
+      mission.load(after.event, undefined, 0, undefined, false, active, true)
+      propagate()
+      if (inspecting) inspect(true, frame.selected)
+      if (id === 'vertex') {
+        const changes = after.event.particles.filter((p) => {
+          const wasDisplaced = (before.offsets.get(p.id) ?? 0) > 0.1
+          const nowDisplaced = (after.offsets.get(p.id) ?? 0) > 0.1
+          return transverse(p) >= 0.5 && wasDisplaced !== nowDisplaced
+        }).length
+        return changes === 1 ? '1 offset tag changed' : changes + ' offset tags changed'
+      }
+      const recovered = before.missed.size - after.missed.size
+      return recovered === 1 ? '1 extra particle seen' : recovered + ' extra particles seen'
+    }
+    return 'Ready for measured events'
+  },
+  () => void begin('fcc'),
+)
+button('openShop').onclick = () => shop.open()
 const resetView = navigation(
   el('screen'),
   display,
@@ -87,6 +140,8 @@ function run(on: boolean) {
 display.tick = (delta) => {
   if (
     playing &&
+    !review.open &&
+    !shopPanel.open &&
     !inspecting &&
     !guide.open &&
     !lesson.open &&
@@ -126,8 +181,13 @@ threshold.onchange = () => {
   threshold.blur()
 }
 function propagate() {
-  frame.tracks = tracks(event, field, Number(threshold.value))
-  if (mode === 'campaign' && campaign.current.filter) {
+  const reading = director()?.reading
+  el('readout').hidden = !reading
+  if (reading)
+    el('readout').textContent =
+      reading.eligible - reading.missed.size + (blind() ? '' : '/' + reading.eligible) + ' SEEN'
+  frame.tracks = tracks(reading?.event ?? event, field, Number(threshold.value))
+  if (journey(mode) && campaign.current.filter) {
     const other = campaign.current.pileup!
     frame.tracks = frame.tracks.filter((t) => !other.has(t.particle.id))
   }
@@ -202,7 +262,10 @@ function partonCharge(pid: number) {
   if (id >= 1 && id <= 6) return (id % 2 ? -1 : 2) * Math.sign(pid) + '/3 e'
   return 'Unknown'
 }
-function describe(p: Particle) {
+function describe(original: Particle) {
+  const reading = director()?.reading
+  const detected = reading?.event.particles.find((p) => p.id === original.id)
+  const p = detected ?? original
   const value = (n: number) => Number(n.toPrecision(5))
   const q = charge(p.pid)
   const pt = Math.hypot(p.px, p.py)
@@ -218,13 +281,19 @@ function describe(p: Particle) {
     ['pz', value(p.pz) + ' GeV/c'],
     ['η', pt ? value(Math.asinh(p.pz / pt)) : '—'],
     ['φ', pt ? value(Math.atan2(p.py, p.px)) + ' rad' : '—'],
-    ['|d₀|', q && pt ? value(impact(p, vertex)) + ' mm' : '—'],
+    ['|d₀|', q && pt ? value(reading?.offsets.get(p.id) ?? impact(p, vertex)) + ' mm' : '—'],
     ['Hit', '—'],
     ['Status', p.status],
     ['Vertex', p.vertex || '—'],
   ]
+  if (reading)
+    rows.unshift([
+      'Source',
+      reading.missed.has(p.id) ? 'Missed · truth' : detected !== original ? 'Measured' : 'Generator',
+    ])
   el('details').replaceChildren()
   for (const [key, val] of rows) {
+    if (blind() && (key === 'Status' || key === 'Vertex')) continue
     const dt = document.createElement('dt'),
       dd = document.createElement('dd')
     if (key === 'Hit') dd.id = 'hit'
@@ -247,17 +316,19 @@ function updateHint() {
       : hit.t > frame.time
         ? 'In flight'
         : surface + ' ' + hit.t.toFixed(1) + ' ns'
-  const reason = !track
-    ? event.particles.some(
-        (p) => p.id === frame.selected && p.status === 1 && transverse(p) < Number(threshold.value),
-      )
-      ? 'Below the selected pT threshold.'
-      : 'No displayed path for this particle.'
-    : frame.hidden.has(charge(track.particle.pid)!)
-      ? 'Hidden by the charge filter.'
-      : track.points[0].t >= frame.time
-        ? 'Advance time to see this path.'
-        : ''
+  const reason = director()?.reading?.missed.has(frame.selected!)
+    ? 'Missed by the detector. Showing generator values.'
+    : !track
+      ? (director()?.reading?.event || event).particles.some(
+          (p) => p.id === frame.selected && p.status === 1 && transverse(p) < Number(threshold.value),
+        )
+        ? 'Below the selected pT threshold.'
+        : 'No displayed path for this particle.'
+      : frame.hidden.has(charge(track.particle.pid)!)
+        ? 'Hidden by the charge filter.'
+        : track.points[0].t >= frame.time
+          ? 'Advance time to see this path.'
+          : ''
   el('inspectTip').textContent =
     reason || 'Scroll or pinch to zoom. Switch between Pan and Rotate using the control below the detector.'
   el('tip').textContent = reason || 'Tap the zoom value to reset the view'
@@ -268,7 +339,19 @@ function inspect(on: boolean, id?: number) {
     notice('This event contains no particles.')
     return
   }
-  if (on && !inspecting) {
+  if (on && blind()) {
+    // Expose only measured final-state paths. Generator barcodes, ancestors and
+    // missed particles would reveal the answer before the player decides.
+    const group = document.createElement('optgroup')
+    group.label = 'Measured particles'
+    for (const { particle: p } of tracks(challenges.reading.event, field, 0)) {
+      group.append(
+        new Option(group.children.length + 1 + ' · ' + (names[p.pid] ?? 'PDG ' + p.pid), String(p.id)),
+      )
+    }
+    if (!group.children.length) return
+    list.replaceChildren(group)
+  } else if (on && !inspecting) {
     const options = document.createDocumentFragment()
     const groups = ['Final state', 'Higgs and b quarks', 'Beams and event history'].map((label) => {
       const group = document.createElement('optgroup')
@@ -297,6 +380,7 @@ function inspect(on: boolean, id?: number) {
       (t) => !frame.hidden.has(charge(t.particle.pid)!) && t.points[0].t <= frame.time,
     )
     list.value = String(id ?? shown?.particle.id ?? list.options[0].value)
+    if (list.selectedIndex === -1) list.selectedIndex = 0
     showSelection()
   } else {
     el('tip').textContent = 'Tap a track to inspect a particle'
@@ -330,6 +414,8 @@ document.addEventListener(
 document.onkeydown = (e) => {
   if (
     e.defaultPrevented ||
+    review.open ||
+    shopPanel.open ||
     guide.open ||
     lesson.open ||
     map.open ||
@@ -354,7 +440,11 @@ document.onkeydown = (e) => {
 }
 
 const labels = {
+  trigger: 'TRIGGER',
+  peak: 'MASS PEAK',
   campaign: 'COLLIDER RUN',
+  mix: 'EVENT MIX',
+  fcc: 'FCC-hh',
   ggh: 'HERWIG 7  /  gg → H',
   gghh: 'HERWIG 7  /  gg → HH',
   instanton: 'HERWIG 7  /  INSTANTON',
@@ -382,10 +472,16 @@ function gate(open: boolean, problem?: string) {
 
 function showEvent(live: LiveStream | undefined, first: boolean) {
   frame.toy = mode === 'toy'
-  const stage = mode === 'campaign' ? campaign.current : undefined
-  if (stage) {
+  const stage = journey(mode) ? campaign.current : undefined
+  document.body.classList.toggle('shift', shift(mode))
+  document.body.classList.toggle('peakShift', mode === 'peak')
+  if (shift(mode)) {
     lastRound = false
-    mission.load(event, undefined, 0, undefined, false, campaign)
+    mission.load(challenges.reading.event, undefined, 0, undefined, false, challenges)
+    threshold.value = '1'
+  } else if (stage) {
+    lastRound = false
+    mission.load(campaign.reading?.event ?? event, undefined, 0, undefined, false, campaign)
     threshold.value = '1'
   } else if (live) {
     lastRound = false
@@ -401,24 +497,35 @@ function showEvent(live: LiveStream | undefined, first: boolean) {
   channel.value = mode
   finished = false
   notice('')
-  el('number').textContent = 'EVENT ' + String(event.number).padStart(4, '0')
+  el('number').textContent =
+    'EVENT ' + String(shift(mode) ? challenges.current.index + 1 : event.number).padStart(4, '0')
   const label = live
     ? (mode === 'wasm' ? 'WASM  /  ' : 'LIVE  /  ') + liveProcesses[live.process]
     : labels[mode]
-  el('mode').textContent = stage
-    ? stations[stage.stop].place + ' · ' + (stage.generated ? 'WASM · 13.6 TeV' : stage.beams)
-    : sourceFile
-      ? 'HEPMC  /  ' + sourceFile.name
-      : label
-  el('mode').title =
-    stage?.detail ??
-    sourceFile?.name ??
-    (frame.toy ? 'Toy proton–proton collisions' : label + ' · pp at 13.6 TeV')
+  el('mode').textContent = shift(mode)
+    ? label + ' · 13.6 TeV'
+    : stage
+      ? (stage.fcc ? 'FCC-hh' : stations[stage.stop].place) +
+        ' · ' +
+        (stage.generated ? 'WASM · 13.6 TeV' : stage.beams)
+      : sourceFile
+        ? 'HEPMC  /  ' + sourceFile.name
+        : label
+  el('mode').title = shift(mode)
+    ? 'Herwig 7 · proton + proton at 13.6 TeV'
+    : (stage?.detail ??
+      sourceFile?.name ??
+      (frame.toy ? 'Toy proton–proton collisions' : label + ' · pp at 13.6 TeV'))
   el('return').hidden = !sourceFile
   const sum = event.particles.reduce((e, p) => (p.status === 1 ? e + p.e : e), 0)
-  el('energyLabel').textContent =
-    mode === 'wasm' || stage?.generated ? 'HARD ENERGY' : stage?.pileup ? 'BOTH EVENTS' : 'TOTAL ENERGY'
-  el('energy').textContent = sum < 1e5 ? sum.toFixed(1) : sum.toExponential(1)
+  el('energyLabel').textContent = shift(mode)
+    ? 'BEAM PAIR'
+    : mode === 'wasm' || stage?.generated
+      ? 'HARD ENERGY'
+      : stage?.pileup
+        ? 'BOTH EVENTS'
+        : 'TOTAL ENERGY'
+  el('energy').textContent = shift(mode) ? '13600.0' : sum < 1e6 ? sum.toFixed(1) : sum.toExponential(1)
   propagate()
   if (!frame.tracks.length) notice('No visible paths in this event. Inspect the particle list for details.')
   else if (el('count').textContent === '0' && !(filters.jets && frame.hidden.size === 3))
@@ -434,13 +541,17 @@ async function advance(
   first = false,
 ) {
   if (busy && !waiting) return
+  // A slow shuffle must never replace a newly selected source.
+  if (chosen !== mode) campaign.cancelLoad()
   if (waiting && waiting !== next) waiting.return()
   const live = next instanceof LiveStream ? next : undefined
   waiting = live
   busy = true
+  if (!live) el('mission').inert = true
   channel.disabled = !live
   liveProcess.disabled = !live
   button('open').disabled = true
+  button('openShop').disabled = true
   button('collide').disabled = true
   button('saveEvent').disabled = true
   if (live) {
@@ -481,6 +592,7 @@ async function advance(
     // A replacement request owns the controls if this one was cancelled.
     if (!live || waiting === live) {
       busy = false
+      el('mission').inert = false
       channel.disabled = false
       liveProcess.disabled = false
       if (el('gate').hidden) {
@@ -488,25 +600,35 @@ async function advance(
         el('liveBar').hidden = mode !== 'live' && mode !== 'wasm'
         button('saveEvent').disabled = el('liveBar').hidden
         button('open').disabled = false
+        button('openShop').disabled = false
         channel.value = mode
         button('collide').disabled = inspecting
-        el('actionIcon').setAttribute('href', mode === 'campaign' ? '#route' : '#burst')
-        el('action').textContent =
-          mode === 'campaign'
-            ? 'RUN MAP'
-            : mode === 'toy'
-              ? 'COLLIDE'
-              : finished
-                ? 'REPLAY FILE'
-                : lastRound
-                  ? 'RESTART'
-                  : 'NEXT EVENT'
+        el('actionIcon').setAttribute('href', director() ? '#route' : '#burst')
+        el('action').textContent = shift(mode)
+          ? 'SHIFT LOG'
+          : mode === 'mix'
+            ? 'SHUFFLE'
+            : journey(mode)
+              ? 'RUN MAP'
+              : mode === 'toy'
+                ? 'COLLIDE'
+                : finished
+                  ? 'REPLAY FILE'
+                  : lastRound
+                    ? 'RESTART'
+                    : 'NEXT EVENT'
       }
     }
   }
 }
-function begin(value: Channel | 'toy' | 'live' | 'wasm' | 'campaign', first = false) {
-  if (value === 'campaign') return advance(campaign.source(), value, undefined, first)
+function begin(value: Exclude<typeof mode, 'file'>, first = false) {
+  if (value === 'fcc' && !career.fcc) {
+    channel.value = mode
+    shop.open()
+    return
+  }
+  if (journey(value)) return advance(campaign.source(value), value, undefined, first)
+  if (shift(value)) return advance(challenges.source(value), value, undefined, first)
   if (value === 'live' || value === 'wasm') {
     const wasm = value === 'wasm'
     if (!wasm && !local) {
@@ -550,7 +672,9 @@ button('saveEvent').onclick = () => {
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 button('collide').onclick = () => {
-  if (mode === 'campaign') campaign.map()
+  if (shift(mode)) challenges.log()
+  else if (mode === 'mix') campaign.nextMix()
+  else if (journey(mode)) campaign.map()
   else if (lastRound && mode !== 'file') void begin(mode)
   else void advance(finished && sourceFile ? fileSource(sourceFile) : source, mode, sourceFile)
 }
@@ -564,4 +688,19 @@ file.onchange = () => {
 display.start(el('screen'), frame)
 const browserPairs = document.documentElement.hasAttribute('data-higgs-pairs') || location.hash === '#wasm'
 if (browserPairs) liveProcess.value = 'gghh'
-void begin(browserPairs ? 'wasm' : local && location.hash === '#live' ? 'live' : 'campaign', true)
+void begin(
+  browserPairs
+    ? 'wasm'
+    : local && location.hash === '#live'
+      ? 'live'
+      : location.hash === '#trigger'
+        ? 'trigger'
+        : location.hash === '#peak'
+          ? 'peak'
+          : location.hash === '#mix'
+            ? 'mix'
+            : location.hash === '#fcc' && career.fcc
+              ? 'fcc'
+              : 'campaign',
+  true,
+)

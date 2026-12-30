@@ -107,6 +107,10 @@
         </h1>
         <select id="channel" aria-label="Game or event source">
           <option value="campaign">Collider Run</option>
+          <option value="mix">Event Mix</option>
+          <option value="trigger">Trigger Challenge</option>
+          <option value="peak">Mass Peak</option>
+          <option value="fcc" id="fccOption">FCC tour · Locked</option>
           <optgroup label="Herwig 7 · Practice">
             <option value="ggh">Higgs hunt</option>
             <option value="gghh">Higgs pairs</option>
@@ -123,6 +127,16 @@
             <option value="file" id="fileMode" hidden>Local HepMC</option>
           </optgroup>
         </select>
+        <button id="openShop" title="Spend earned points on detector and collider upgrades">
+          <svg aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges">
+            <path fill="#b86621" d="M2 7h16v11H2z" />
+            <path fill="#ffb448" d="M1 6h18v5H1zM3 12h14v4H3z" />
+            <path fill="#fff2a1" d="M1 5h18v2H1zM5 1h10v4h-2V3H7v2H5z" />
+            <path fill="#543453" d="M8 9h4v5H8z" />
+            <path fill="#fff2a1" d="M9 10h2v3H9z" />
+          </svg>
+          Shop <span id="wallet">0</span>
+        </button>
         <nav>
           <button
             id="inspect"
@@ -180,6 +194,7 @@
                 <div id="source"><span></span><i id="mode"></i></div>
                 <div id="number"></div>
                 <div id="signal"><i></i><output id="cells">0</output> CELLS</div>
+                <div id="readout" hidden title="Particles detected before display cuts"></div>
               </div>
               <div class="viewbuttons">
                 <div class="switch">
@@ -265,6 +280,9 @@
               ><button id="hint"></button>
             </div>
             <p id="clue" class="clue">Look for displaced tracks and a pair mass near 125 GeV/c².</p>
+            <p id="contract" hidden></p>
+            <div id="miniPlot" hidden></div>
+            <button id="shiftScan" hidden aria-pressed="false">Mass scan</button>
             <button id="vertexFilter" hidden aria-pressed="false">Vertex filter</button>
             <button
               id="scan"
@@ -281,6 +299,7 @@
             <div id="jets"></div>
             <div id="result" aria-live="polite">
               <div id="feedback"></div>
+              <button id="pass" hidden>PASS</button>
               <button id="submit" disabled>TAG PAIR</button>
             </div>
           </aside>
@@ -365,6 +384,22 @@
         <button id="return" hidden>Back to generator</button>
       </footer>
     </main>
+    <dialog id="shop" aria-labelledby="shopTitle"></dialog>
+    <dialog id="review" aria-labelledby="reviewTitle" class="runDialog">
+      <div class="reviewTop">
+        <h2 id="reviewTitle"></h2>
+        <button id="closeReview" class="square" aria-label="Close shift log">×</button>
+      </div>
+      <div id="reviewStats"></div>
+      <p id="reviewIntro"></p>
+      <div id="reviewChart" hidden></div>
+      <p id="reviewNote"></p>
+      <div id="reviewList"></div>
+      <div class="reviewActions">
+        <button id="chartChoice" hidden></button>
+        <button id="nextShift"></button>
+      </div>
+    </dialog>
     <dialog id="lessonGuide" class="runDialog" aria-labelledby="lessonTitle">
       <form method="dialog"><button class="square" aria-label="Close lesson">×</button></form>
       <h2 id="lessonTitle"></h2>
@@ -380,6 +415,7 @@
     <dialog id="map" class="runDialog" aria-labelledby="mapTitle">
       <form method="dialog"><button class="square" aria-label="Close map">×</button></form>
       <h2 id="mapTitle"></h2>
+      <div id="mapChapter"></div>
       <div id="tally">
         <svg aria-hidden="true"><use href="#cup" /></svg><span id="totalScore"></span><span id="best"></span>
       </div>
@@ -469,14 +505,46 @@
       </p>
       <p>
         <b>Collider Run</b> starts with a hands-on tutorial. Letters mark particle sprays or individual
-        particles. Tap the letters, then tag your answer. Use <b>Hint</b> if you get stuck. Clear six levels
-        to finish the run. Tap the robot for an illustrated lesson. Open <b>Run map</b> for your progress or
-        to replay the tutorial.
+        particles. Tap the letters, then tag your answer. Use <b>Hint</b> if you get stuck. Play 18 levels
+        across three chapters. Tap the robot for an illustrated lesson. Open <b>Run map</b> to track your
+        progress or restart.
+      </p>
+      <p>
+        <b>Shop</b> lets you spend the points you earn without reducing your score. Improve your tracker for
+        charged particles, your calorimeter for neutral particles or the vertex sensor for more reliable
+        offsets. Buy the Future Circular Collider to play eight simulated 100 TeV proton collisions in the
+        <b>FCC tour</b>. Purchases and progress on both routes are saved in this browser when storage is
+        available.
+      </p>
+      <p>
+        After the tutorial, the detector can miss particles and blur their momenta and energies. The detector
+        count comes before display cuts. A jet can lose energy, so a good pair may fall below 125 GeV/c². Each
+        labelled object keeps a leading particle visible to make the puzzle playable. An upgrade measures the
+        same event again immediately. Practice and file modes use the original records.
+      </p>
+      <p>
+        <b>Event Mix</b> shuffles six challenges in each set and adds two FCC events in new sets after
+        purchase. Solve as many as you like. Skipping an unfinished collision ends your streak. Each game type
+        comes up equally often, regardless of how rare it is in nature.
+      </p>
+      <p>
+        <b>Trigger Challenge</b> gives you four storage slots for twelve collisions. Save likely Higgs events
+        and pass on ordinary jet events. Tap a jet with the mass scan on to compare partners. The generator
+        history stays hidden until the review. Each Higgs saved pays 100 points, plus 25 if you saved no
+        background. Open the shift log to check your progress or replay a finished shift.
+      </p>
+      <p>
+        <b>Mass Peak</b> builds a histogram from your choices in 18 collisions. Choose two photons in each,
+        then tap where the masses cluster. Earn 10 points per correct photon pair and a badge worth 150 points
+        for marking the Higgs peak within 5 GeV/c². Compare the same pairs with the basic and fully upgraded
+        calorimeters. Both games use selected examples with more Higgs events than in nature.
       </p>
       <p>
         Find the Higgs to earn a vertex filter. In the photon level it hides a second simulated collision,
         called pile-up. Pick gluons or a quark and antiquark to choose your next collider. Unlock the
-        Electron-Ion Collider to try different beam energies, then finish the instanton bonus.
+        Electron-Ion Collider to try different beam energies, then try the instanton bonus. In chapter two a
+        first try earns 40 extra points. In chapter three and at the FCC it earns 75 extra if you also leave
+        hints and the mass scan off.
       </p>
       <p>
         At <b>200 points</b> you unlock the mass scan for the two beam challenges. Switch it on, then select

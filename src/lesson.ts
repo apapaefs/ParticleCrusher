@@ -37,7 +37,7 @@ const guide: Record<Stop, Lesson> = {
     title: 'What is inside a proton?',
     picture: 'An electron hits a particle inside a proton and changes direction.',
     idea: 'An electron beam probes a proton a little like a flashlight. Measure the electron as it comes out. Its energy and direction tell us about the tiny object it hit.',
-    move: 'Pick the negative track with the strongest sideways kick. We use its energy and direction to estimate a momentum fraction called Bjorken x. Many events at different energies help map the proton’s interior.',
+    move: 'Look for a negative track with a large sideways kick. Measurements can shift, so check the particle in Inspect. We use its energy and direction to estimate a momentum fraction called Bjorken x.',
   },
   instanton: {
     title: 'What is antimatter?',

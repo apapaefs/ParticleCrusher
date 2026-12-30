@@ -1,0 +1,303 @@
+body.shift #channel {
+  font-size: 13px;
+  padding-inline: 8px;
+}
+body.shift #mission {
+  padding: 14px 18px;
+  gap: 7px;
+  min-width: 0;
+}
+body.shift #mission #clue {
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+body.shift #mission #goal {
+  font-size: 31px;
+  margin: 0;
+}
+body.shift #mission #score {
+  font-size: 23px;
+}
+body.shift #mission .jet {
+  height: 34px;
+}
+body.shift #mission #jets {
+  gap: 4px;
+}
+body.shift #routeMeter .passed {
+  background: #647b9f;
+}
+body.shift #result {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 6px;
+}
+body.shift #result #feedback {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 1px 0;
+}
+body.shift #result #submit,
+body.shift #pass {
+  width: 100%;
+  height: 38px;
+  font: 400 25px/1 var(--pixel);
+}
+body.shift #pass {
+  color: #ffd593;
+  border-color: #946239;
+  background: #3e2e2f;
+  box-shadow: inset 0 -3px #241e2a;
+}
+body.shift #pass:hover {
+  background: #5b3b32;
+}
+body.shift #pass[hidden] + #submit {
+  grid-column: 1/-1;
+}
+body.shift #shiftScan {
+  grid-column: 1/-1;
+  color: var(--cyan);
+  font-size: 12px;
+  height: 32px;
+  background: #102f45;
+  border-color: #33719e;
+  box-shadow: inset 0 -3px #102536;
+}
+body.shift #shiftScan[aria-pressed='true'] {
+  background: #0e3639;
+  color: var(--mint);
+  border-color: var(--mint);
+}
+#miniPlot {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+#review.runDialog {
+  width: min(650px, 95vw);
+  padding: 21px 23px;
+  max-height: 93svh;
+}
+#review .reviewTop,
+.reviewActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#review .reviewTop h2 {
+  font-size: 35px;
+}
+#review p {
+  margin: 9px 0;
+  font-size: 12px;
+}
+#review p:empty {
+  display: none;
+}
+#reviewStats {
+  font: 400 24px/1.1 var(--pixel);
+  color: #ffd280;
+  margin-top: 8px;
+}
+#reviewChart {
+  margin: 14px 0;
+}
+#reviewChart .histPlot {
+  height: 135px;
+}
+#reviewList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  max-height: 35svh;
+  overflow: auto;
+  scrollbar-color: #506985 var(--dark);
+  padding: 3px;
+}
+#reviewList.peakRows {
+  max-height: 20svh;
+}
+#reviewList button {
+  display: grid;
+  grid-template-columns: 22px 1fr 0.85fr 1.45fr;
+  gap: 4px;
+  padding: 0 8px;
+  font:
+    500 12px/1.2 'IBM Plex Mono',
+    monospace;
+  text-align: left;
+  height: 34px;
+}
+#reviewList button:not(:disabled):hover {
+  border-color: var(--cyan);
+}
+#reviewList button:disabled {
+  opacity: 1;
+  box-shadow: none;
+}
+#reviewList button span:first-child {
+  color: var(--sub);
+}
+#reviewList button strong {
+  text-align: right;
+  font-weight: 500;
+}
+#reviewList .right strong {
+  color: var(--mint);
+}
+#reviewList .wrong strong {
+  color: #ffac82;
+}
+#review .reviewActions {
+  margin-top: 14px;
+}
+#review .reviewActions button {
+  font-size: 24px;
+  padding: 0 13px;
+}
+#review #nextShift {
+  margin-left: auto;
+  color: #102534;
+  background: var(--mint);
+  border-color: #a1ffdb;
+  box-shadow: inset 0 -3px #2caa90;
+}
+#review #nextShift:hover:not(:disabled) {
+  background: #aafce3;
+}
+@media (min-width: 761px) {
+  body.shift:not(.inspecting) .view {
+    height: auto;
+    min-height: clamp(395px, min(60svh, 45vw), 560px);
+  }
+  body.peakShift #mission {
+    gap: 5px;
+  }
+  body.peakShift #mission #goal {
+    font-size: 29px;
+  }
+  body.peakShift #mission .jet {
+    height: 30px;
+  }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  body.shift #mission {
+    padding-inline: 11px;
+  }
+  body.shift #mission #goal {
+    font-size: 25px;
+  }
+  body.shift #channel {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 760px) {
+  body.shift #mission {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  body.shift #mission #goal {
+    font-size: 24px;
+  }
+  body.shift #mission #score {
+    font-size: 19px;
+  }
+  body.shift #mission #round {
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  body.shift #mission .scoreline {
+    gap: 6px;
+  }
+  body.shift #mission .jet {
+    height: 43px;
+    padding: 1px 5px 1px 9px;
+  }
+  body.shift #mission #result {
+    grid-template-columns: 1fr auto auto;
+    gap: 5px;
+    align-items: center;
+  }
+  body.shift #result #feedback {
+    text-align: left;
+    grid-column: auto;
+  }
+  body.shift #result #submit,
+  body.shift #pass {
+    width: auto;
+    height: 37px;
+    padding-inline: 12px;
+    font-size: 21px;
+  }
+  body.shift #pass[hidden] + #submit {
+    grid-column: 2/-1;
+  }
+  body.peakShift #miniPlot .histPlot {
+    height: 44px;
+  }
+}
+@media (max-width: 625px) {
+  #review.runDialog {
+    padding: 14px 12px;
+  }
+  #review .reviewTop h2 {
+    font-size: 28px;
+  }
+  #reviewStats {
+    font-size: 21px;
+  }
+  #reviewList {
+    grid-template-columns: 1fr;
+  }
+  #review .reviewActions button {
+    font-size: 20px;
+    padding: 0 7px;
+  }
+}
+@media (max-width: 410px) {
+  body.shift #mission #goal {
+    font-size: 21px;
+  }
+  body.peakShift #mission #goal {
+    font-size: 19px;
+  }
+  body.shift #mission #clue {
+    font-size: 11px;
+  }
+  body.shift #mission #score {
+    font-size: 17px;
+  }
+  body.shift #result #feedback {
+    font-size: 10px;
+  }
+  body.shift #mission .jet {
+    padding-inline: 8px 4px;
+  }
+  body.shift #mission .jet span {
+    font-size: 10px;
+  }
+  body.shift #mission .jet.scanned span {
+    font-size: 9px;
+  }
+  body.shift #result #submit,
+  body.shift #pass {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 355px) {
+  body.shift #mission #jets {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  body.shift #mission #round {
+    font-size: 9px;
+  }
+  body.shift #mission #score {
+    font-size: 16px;
+  }
+  #review .reviewActions {
+    flex-wrap: wrap;
+  }
+}

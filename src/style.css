@@ -1,5 +1,8 @@
 @import '@fontsource/jersey-10/latin-400.css';
 @import '@fontsource/ibm-plex-mono/latin-500.css';
+@import './shop.css';
+@import './histogram.css';
+@import './challenges.css';
 :root {
   color-scheme: dark;
   --bg: #080d19;
@@ -2351,5 +2354,119 @@ dd {
   #targets .cue,
   .partons {
     animation: none;
+  }
+}
+
+#openShop {
+  height: 40px;
+  margin-right: 12px;
+  gap: 8px;
+  padding: 0 12px;
+  color: #ffe7a7;
+  background: #342536;
+  border-color: #975f48;
+  box-shadow: inset 0 -3px #1f1928;
+}
+#openShop svg {
+  width: 20px;
+  height: 20px;
+}
+#openShop:hover {
+  background: #513032;
+  border-color: var(--amber);
+}
+#wallet {
+  font: 400 23px/1 var(--pixel);
+  color: #ffc879;
+  border-left: 1px solid #865041;
+  padding-left: 8px;
+}
+#readout {
+  color: #b6d5f4;
+  font-size: 11px;
+  margin-top: 3px;
+  letter-spacing: 0.03em;
+}
+#mapChapter {
+  color: var(--cyan);
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+#contract {
+  grid-column: 1/-1;
+  color: #ffcf80;
+  font-size: 11px;
+}
+#routeMeter i:nth-child(6n + 1):not(:first-child) {
+  margin-left: 5px;
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  nav button:not(#help) {
+    width: 40px;
+    padding: 0;
+  }
+  nav button span {
+    display: none;
+  }
+  #channel,
+  #openShop {
+    margin-right: 8px;
+  }
+  nav {
+    gap: 8px;
+  }
+  #openShop {
+    padding: 0 7px;
+  }
+}
+@media (min-width: 761px) and (max-width: 860px) {
+  h1 {
+    font-size: 35px;
+  }
+  #channel {
+    width: 142px;
+  }
+}
+@media (max-width: 760px) {
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 6px;
+  }
+  nav {
+    justify-self: end;
+  }
+  #channel {
+    width: 100%;
+    min-width: 0;
+  }
+  #openShop {
+    order: 3;
+    height: 34px;
+    margin: 0;
+    font-size: 13px;
+    padding: 0 7px;
+  }
+  #readout {
+    font-size: 10px;
+  }
+  #routeMeter {
+    gap: 2px;
+  }
+  #contract {
+    font-size: 10px;
+  }
+}
+@media (max-width: 380px) {
+  h1 {
+    font-size: 6.25vw;
+    gap: 4px;
+  }
+  #channel {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  #readout {
+    font-size: 9px;
   }
 }

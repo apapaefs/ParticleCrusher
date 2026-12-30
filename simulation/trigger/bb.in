@@ -1,0 +1,15 @@
+# QCD continuum bbbar at 13.6 TeV
+read snippets/PPCollider.in
+set /Herwig/Generators/EventGenerator:EventHandler:LuminosityFunction:Energy 13600
+cd /Herwig/MatrixElements
+insert SubProcess:MatrixElements[0] MEHeavyQuark
+set MEHeavyQuark:QuarkType Bottom
+set MEHeavyQuark:Process Pair
+set /Herwig/Cuts/JetKtCut:MinKT 40*GeV
+set /Herwig/Cuts/JetKtCut:MinEta -2.5
+set /Herwig/Cuts/JetKtCut:MaxEta 2.5
+
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:Format GenEventHepMC3
+set /Herwig/Analysis/HepMC:Filename bb.hepmc
+saverun bb /Herwig/Generators/EventGenerator

@@ -5,3 +5,6 @@ simulation/wasm/full/*.wasm binary
 simulation/wasm/full/shower.mjs linguist-generated=true -diff
 simulation/wasm/run/scalar.run linguist-generated=true -diff -text
 simulation/campaign/samples.json linguist-generated=true -diff
+simulation/fcc/samples.json linguist-generated=true -diff
+simulation/trigger/samples.json linguist-generated=true -diff
+simulation/peak/samples.json linguist-generated=true -diff
