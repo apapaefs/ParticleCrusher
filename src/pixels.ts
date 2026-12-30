@@ -1,0 +1,56 @@
+/** Integer primitives keep flat colours and single-pixel edges at any camera angle. */
+export type Point = [number, number]
+export class Pixels {
+  ctx: CanvasRenderingContext2D
+  w: number
+  h: number
+  constructor(ctx: CanvasRenderingContext2D) {
+    this.ctx = ctx
+    this.w = ctx.canvas.width
+    this.h = ctx.canvas.height
+    ctx.imageSmoothingEnabled = false
+  }
+  rect(x: number, y: number, w: number, h: number, color: string) {
+    this.ctx.fillStyle = color
+    this.ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
+  }
+  line(a: Point, b: Point, color: string, spacing = 1) {
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1]
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))))
+    this.ctx.fillStyle = color
+    for (let i = 0; i <= n; i += spacing)
+      this.ctx.fillRect(Math.round(a[0] + (dx * i) / n), Math.round(a[1] + (dy * i) / n), 1, 1)
+  }
+  poly(points: Point[], color: string) {
+    const ys = points.map((p) => p[1])
+    const top = Math.max(0, Math.ceil(Math.min(...ys)))
+    const bottom = Math.min(this.h, Math.ceil(Math.max(...ys)))
+    this.ctx.fillStyle = color
+    for (let y = top; y < bottom; y++) {
+      let left = Infinity,
+        right = -Infinity
+      let a = points.at(-1)!
+      for (const b of points) {
+        if (a[1] > y !== b[1] > y) {
+          const x = a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1])
+          left = Math.min(x, left)
+          right = Math.max(x, right)
+        }
+        a = b
+      }
+      if (right >= left) this.ctx.fillRect(Math.round(left), y, Math.round(right) - Math.round(left) + 1, 1)
+    }
+  }
+  glow(x: number, y: number, r: number, color: string, intensity = 1) {
+    const gradient = this.ctx.createRadialGradient(x, y, 0, x, y, r)
+    gradient.addColorStop(0, color)
+    gradient.addColorStop(1, color + '00')
+    this.ctx.save()
+    this.ctx.globalCompositeOperation = 'lighter'
+    this.ctx.globalAlpha = intensity
+    this.ctx.fillStyle = gradient
+    this.ctx.fillRect(x - r, y - r, 2 * r, 2 * r)
+    this.ctx.restore()
+  }
+}

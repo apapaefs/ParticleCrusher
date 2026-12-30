@@ -1,0 +1,27 @@
+{
+  "name": "particle-crusher",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:pages": "node build.mjs --pages",
+    "test": "node --test test/*.test.ts",
+    "check": "tsc --noEmit",
+    "test:browser": "npm run build && node test/browser.mjs"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "6.0.2",
+    "@fontsource/jersey-10": "6.0.1",
+    "phaser": "4.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.1",
+    "playwright": "1.64.0",
+    "prettier": "3.9.9",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090e1b" />
+    <meta
+      name="description"
+      content="Hunt for Higgs bosons in simulated proton collisions. Rotate the pixel-art detector, tag b-jets and explore your own HepMC events."
+    />
+    <meta property="og:title" content="Particle Crusher" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://apapaefs.github.io/ParticleCrusher/" />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/apapaefs/ParticleCrusher/main/output/ParticleCrusher.png"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23090e1b'/%3E%3Cpath fill='%2368f0cb' d='M11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6zM4 4h3v2h2v3H6V7H4zm13 0h3v3h-2v2h-3V6h2zM6 15h3v3H7v2H4v-3h2zM15 15h3v2h2v3h-3v-2h-2z'/%3E%3Cpath fill='%23ffa560' d='M10 9h4v1h1v4h-1v1h-4v-1H9v-4h1z'/%3E%3C/svg%3E"
+    />
+    <title>Particle Crusher</title>
+    <!-- licenses -->
+    <style>
+      /* style */
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+      <symbol id="burst" viewBox="0 0 24 24">
+        <path
+          d="M11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6zM4 4h3v2h2v3H6V7H4zm13 0h3v3h-2v2h-3V6h2zM6 15h3v3H7v2H4v-3h2zm9 0h3v2h2v3h-3v-2h-2z"
+        />
+        <path d="M10 9h4v1h1v4h-1v1h-4v-1H9v-4h1z" />
+      </symbol>
+      <symbol id="upload" viewBox="0 0 16 16">
+        <path d="M7 1h2v2h2v2h2v2h-2V6H9v5H7V6H5v1H3V5h2V3h2zM1 10h2v3h10v-3h2v5H1z" />
+      </symbol>
+      <symbol id="glass" viewBox="0 0 16 16">
+        <path
+          fill-rule="evenodd"
+          d="M4 1h5v1h2v2h1v5h-1v1h1v1h2v2h1v2h-3v-2h-2v-2H9v1H4v-1H2V9H1V4h1V2h2zm0 3H3v5h1v1h5V9h1V4H9V3H4z"
+        />
+      </symbol>
+      <symbol id="playIcon" viewBox="0 0 16 16">
+        <path d="M3 1h2v1h2v2h3v2h3v1h2v2h-2v1h-3v2H7v2H5v1H3z" />
+      </symbol>
+      <symbol id="pauseIcon" viewBox="0 0 16 16"><path d="M3 2h4v12H3zm7 0h4v12h-4z" /></symbol>
+      <symbol id="rewindIcon" viewBox="0 0 16 16">
+        <path d="M1 2h2v12H1zM13 2h2v12h-2v-1h-2v-2H8v-1H6V9H5V7h1V6h2V5h3V3h2z" />
+      </symbol>
+      <symbol id="layers" viewBox="0 0 18 18">
+        <path d="M9 1 1 5l8 4 8-4zM1 8l8 4 8-4v2l-8 4-8-4zm0 4 8 4 8-4v2l-8 4-8-4z" />
+      </symbol>
+      <symbol id="orbit" viewBox="0 0 18 18">
+        <path
+          d="M3 5h3v2H3v4h2v2H2v-2H1V7h2zm4 0h3v2H7zm5-2h2v2h2v2h1v4h-2v2h-3v-2h3V7h-3v2h-2V7h1V5h1zM6 9h2v2h3v2H8v2H6v-2H4v-2h2z"
+        />
+      </symbol>
+      <symbol id="tracks" viewBox="0 0 24 24">
+        <path
+          d="M1 18h6v-2h3v-3h2v-3h2V7h2V5h3V3h4v2h-3v2h-2v2h-2v3h-2v3h-2v2h-2v1h5v-2h5v-2h3v3h-2v1h-5v2H1zm0-6h5v-2h2V8h2V5h2V3h2v3h-2v3h-2v2H8v2H6v1H1z"
+        />
+      </symbol>
+      <symbol id="bolt" viewBox="0 0 24 24"><path d="M12 1h7l-6 8h7L8 23l2-10H4z" /></symbol>
+      <symbol id="magnet" viewBox="0 0 24 24">
+        <path d="M2 3h6v4H2zm14 0h6v4h-6zM2 9h6v6h2v2h4v-2h2V9h6v7h-2v3h-3v2H7v-2H4v-3H2z" />
+      </symbol>
+    </svg>
+    <main>
+      <header>
+        <h1>
+          <svg aria-hidden="true"><use href="#burst" /></svg><span>PARTICLE <b>CRUSHER</b></span>
+        </h1>
+        <select id="channel" aria-label="Game or event source">
+          <optgroup label="Herwig 7 · Play">
+            <option value="ggh">Higgs hunt</option>
+            <option value="gghh">Higgs pairs</option>
+          </optgroup>
+          <optgroup label="Explore">
+            <option value="instanton">QCD instanton</option>
+            <option value="toy">Toy pp</option>
+            <option value="file" id="fileMode" hidden>Local HepMC</option>
+          </optgroup>
+        </select>
+        <nav>
+          <button
+            id="inspect"
+            aria-label="Inspect particles"
+            aria-pressed="false"
+            title="Pause and inspect particles (I)"
+          >
+            <svg><use href="#glass" /></svg><span>Inspect</span>
+          </button>
+          <input type="file" id="file" hidden />
+          <button id="open" aria-label="Load HepMC" title="Load HepMC">
+            <svg><use href="#upload" /></svg><span>Load HepMC</span>
+          </button>
+          <button id="help" class="square" title="How to play" aria-label="How to play">?</button>
+        </nav>
+      </header>
+      <section class="console" aria-label="Collision display">
+        <div class="workspace">
+          <section class="view">
+            <div
+              id="screen"
+              aria-label="Particle trajectories in the detector. Drag to rotate and tap a track for details."
+            ></div>
+            <div id="targets" aria-label="Jet directions"></div>
+            <div class="top hud">
+              <div class="event">
+                <div id="source"><span></span><i id="mode"></i></div>
+                <div id="number"></div>
+                <div id="signal"><i></i><output id="cells">0</output> CELLS</div>
+              </div>
+              <div class="viewbuttons">
+                <div class="switch">
+                  <button id="angle" aria-pressed="true" title="Reset 3D view">3D</button>
+                  <button id="end" aria-pressed="false" title="Look along the beam axis">End-on</button>
+                </div>
+                <button
+                  id="geometry"
+                  aria-pressed="true"
+                  class="square"
+                  aria-label="Show detector"
+                  title="Show or hide detector"
+                >
+                  <svg><use href="#layers" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="zoom" hidden>
+              <button id="pan" aria-pressed="true" title="Switch between pan and rotate">Pan</button>
+              <button id="minus" disabled aria-label="Zoom out">−</button>
+              <button id="reset" title="Reset zoom and pan">1×</button>
+              <button id="plus" aria-label="Zoom in">+</button>
+            </div>
+            <div id="notice" role="status" hidden></div>
+            <div class="bottom hud">
+              <div class="legend" aria-label="Filter by electric charge">
+                <button data-q="1" aria-pressed="true" title="Show or hide positive tracks">
+                  <i></i>Positive
+                </button>
+                <button data-q="-1" aria-pressed="true" title="Show or hide negative tracks">
+                  <i></i>Negative
+                </button>
+                <button data-q="0" aria-pressed="true" title="Show or hide neutral paths">
+                  <i></i>Neutral
+                </button>
+              </div>
+              <div class="hint">
+                <svg><use href="#orbit" /></svg>Drag to rotate
+              </div>
+            </div>
+          </section>
+          <aside id="mission" hidden>
+            <div class="scoreline">
+              <span id="round"></span>
+              <strong id="score"></strong>
+            </div>
+            <h2 id="goal"></h2>
+            <p id="clue" class="clue">Look for displaced tracks and a pair mass near 125 GeV/c².</p>
+            <div class="jetHead">
+              <span>Jet</span><span>pT (GeV/c)</span
+              ><span title="Charged constituents with pT ≥ 0.5 GeV/c and |d₀| > 0.1 mm">Displaced</span>
+            </div>
+            <div id="jets"></div>
+            <div id="result" aria-live="polite">
+              <div id="feedback"></div>
+              <button id="submit" disabled>TAG PAIR</button>
+            </div>
+          </aside>
+          <aside id="inspector" hidden>
+            <div class="title">
+              <h2>INSPECT</h2>
+              <i>PAUSED</i><button id="dismiss" aria-label="Exit inspection">×</button>
+            </div>
+            <div class="pick">
+              <button id="prev" aria-label="Previous particle">‹</button>
+              <select id="particle" aria-label="Select particle"></select>
+              <button id="next" aria-label="Next particle">›</button>
+            </div>
+            <dl id="details"></dl>
+            <p id="inspectTip">Pick a track or use the list. Scroll or pinch to zoom.</p>
+          </aside>
+        </div>
+        <div class="timebar">
+          <button id="rewind" class="plain" title="Replay from the start" aria-label="Replay from the start">
+            <svg><use href="#rewindIcon" /></svg>
+          </button>
+          <button id="play" class="plain" title="Play" aria-label="Play">
+            <svg><use id="playIconUse" href="#playIcon" /></svg>
+          </button>
+          <input
+            type="range"
+            min="0"
+            max="40"
+            step="0.05"
+            id="time"
+            value="40"
+            aria-label="Time of flight in nanoseconds"
+          />
+          <output id="ns" for="time">40.0 ns</output>
+          <button id="speed" title="Change playback speed">1×</button>
+        </div>
+      </section>
+      <section class="instruments" aria-label="Event and field controls">
+        <div class="metric">
+          <svg><use href="#tracks" /></svg>
+          <div>
+            <div class="label">TRACKS</div>
+            <output id="count"></output>
+          </div>
+        </div>
+        <div class="metric cut">
+          <div>
+            <label class="label" for="threshold">MIN pT</label>
+            <select id="threshold" title="Minimum transverse momentum for trajectories and hits">
+              <option value="0">Off</option>
+              <option value="0.5">0.5 GeV/c</option>
+              <option value="1" selected>1 GeV/c</option>
+              <option value="2">2 GeV/c</option>
+              <option value="5">5 GeV/c</option>
+            </select>
+          </div>
+        </div>
+        <div class="metric total" title="Sum of the energies of all status-1 particles in the event">
+          <svg><use href="#bolt" /></svg>
+          <div>
+            <div class="label">TOTAL ENERGY</div>
+            <output id="energy"></output> <span>GeV</span>
+          </div>
+        </div>
+        <div class="metric field">
+          <svg><use href="#magnet" /></svg>
+          <div>
+            <div class="label">MAGNETIC FIELD</div>
+            <div class="tune">
+              <button id="less" aria-label="Decrease magnetic field">−</button>
+              <div><output id="field">2.0</output> <span>T</span></div>
+              <button id="more" aria-label="Increase magnetic field">+</button>
+            </div>
+          </div>
+        </div>
+        <button id="collide">
+          <svg><use href="#burst" /></svg><span id="action">COLLIDE</span>
+        </button>
+      </section>
+      <footer>
+        <span id="tip">Tap a track to inspect a particle</span>
+        <button id="return" hidden>Back to generator</button>
+      </footer>
+    </main>
+    <dialog id="guide">
+      <form method="dialog"><button class="square" aria-label="Close guide">×</button></form>
+      <h2>Particle Crusher</h2>
+      <p>
+        <a href="https://github.com/apapaefs/ParticleCrusher" target="_blank" rel="noopener"
+          >Project on GitHub</a
+        >
+        · <a href="" download="ParticleCrusher.html">Download game</a>
+      </p>
+      <p>
+        <b>Higgs hunt</b> uses Herwig 7 gluon-fusion events with Higgs decays to b quarks. Tap two lettered
+        jets and press <b>Tag pair</b>. In <b>Higgs pairs</b>, match two separate pairs. Each correct pair
+        earns 100 points, reduced by 15 per miss to a minimum of 25.
+      </p>
+      <p>
+        <b>Displaced</b> counts charged tracks with pT ≥ 0.5 GeV/c and a transverse offset above 0.1 mm. Use
+        this clue and the pair mass. The game checks which jets match the same simulated Higgs. The visible
+        mass can be below 125 GeV/c².
+      </p>
+      <p>
+        <b>Min pT</b> filters paths and hits. Amber cells light up at the first contact with the barrel or an
+        endcap. The challenge always uses the same FastJet candidates and clues, independent of display
+        filters.
+      </p>
+      <p>
+        Select <b>QCD instanton</b> to explore two model events, or <b>Toy pp</b> for unlimited collisions.
+      </p>
+      <p>
+        <b>Collide</b> generates a new toy proton–proton event. The animation slows 40 ns of flight to 5
+        seconds at 1×. Use the play button or press Space to pause or replay. Drag the time slider to inspect
+        any instant.
+      </p>
+      <p>
+        <b>Drag</b> to rotate the detector. Switch to <b>End-on</b> to see curvature in the transverse plane.
+        Tap the layers icon to hide the apparatus. Use the charge legend to filter trajectories.
+      </p>
+      <p>
+        <b>Inspect</b> (I) freezes the collision. Tap a track or step through the list to see particle data.
+        Pinch or scroll to zoom, drag to pan, or tap Pan to switch to rotation. Tap the zoom value to reset.
+        Exit with Esc or the close button.
+      </p>
+      <p>
+        Change the magnetic field to bend charged tracks or reverse their curvature. Neutral paths stay
+        straight.
+      </p>
+      <p>
+        <b>Load HepMC</b> opens a local HepMC2 or HepMC3 ASCII file, including gzip files. Use
+        <b>Next event</b> to step through it. The file stays in your browser.
+      </p>
+      <p class="dim">
+        This prototype draws ideal trajectories for common final-state particles. It skips neutrinos and
+        unknown particle IDs. The toy source has no parton shower. Cell brightness is illustrative.
+      </p>
+    </dialog>
+    <script>
+      /* game */
+    </script>
+  </body>
+</html>

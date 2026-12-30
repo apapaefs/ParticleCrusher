@@ -1,0 +1,26 @@
+# SM Higgs pair production, Herwig Contrib/HiggsPair
+read snippets/PPCollider.in
+set /Herwig/Generators/EventGenerator:EventHandler:LuminosityFunction:Energy 13600
+do /Herwig/Particles/h0:SelectDecayModes h0->b,bbar;
+
+# The plugin requires two diagram labels and data for an unused heavy scalar.
+cd /Herwig/Particles
+create ThePEG::ParticleData boxon
+setup boxon 99926 boxon 0.0 0.0 0.0 0.0 0 0 0 1
+create ThePEG::ParticleData triangon
+setup triangon 99927 triangon 0.0 0.0 0.0 0.0 0 0 0 1
+create ThePEG::ParticleData H
+setup H 35 H 800 0.01 0.1 0 0 0 1 0
+
+cd /Herwig/MatrixElements
+create Herwig::MEHiggsPair MEHiggsPair MEHiggsPair.so
+insert SubProcess:MatrixElements[0] MEHiggsPair
+set MEHiggsPair:Process All
+set MEHiggsPair:SelfCoupling 1.0
+set MEHiggsPair:FixedScale MHH
+set MEHiggsPair:ScaleMultiplier 0.5
+
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:Format GenEventHepMC3
+set /Herwig/Analysis/HepMC:Filename gghh.hepmc
+saverun gghh /Herwig/Generators/EventGenerator

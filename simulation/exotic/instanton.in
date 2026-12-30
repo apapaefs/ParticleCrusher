@@ -1,0 +1,52 @@
+# QCD instanton display sample for Herwig 7.3.0 with MAMBO and Instantons.so.
+read snippets/PPCollider.in
+cd /Herwig/Generators
+set EventGenerator:NumberOfEvents 2
+set EventGenerator:RandomNumberGenerator:Seed 34217
+set EventGenerator:EventHandler:LuminosityFunction:Energy 13600*GeV
+set EventGenerator:EventHandler:Sampler /Herwig/Samplers/Sampler
+set /Herwig/Samplers/Sampler:BinSampler /Herwig/Samplers/FlatBinSampler
+set /Herwig/Samplers/Sampler:AlmostUnweighted Yes
+set /Herwig/Samplers/FlatBinSampler:Kappa 0.01
+set /Herwig/Samplers/FlatBinSampler:NIterations 2
+set /Herwig/Samplers/FlatBinSampler:InitialPoints 500
+set /Herwig/Shower/ShowerHandler:MPIHandler NULL
+set /Herwig/Shower/ShowerHandler:MaxTry 5
+set /Herwig/Shower/KinematicsReconstructor:ReconstructionOption General
+
+cd /Herwig/Partons
+create ThePEG::LHAPDF LHAPDF ThePEGLHAPDF.so
+set LHAPDF:PDFName NNPDF31_nnlo_as_0118
+set LHAPDF:RangeException Freeze
+set LHAPDF:RemnantHandler HadronRemnants
+set /Herwig/Particles/p+:PDF LHAPDF
+set PPExtractor:FirstPDF LHAPDF
+set PPExtractor:SecondPDF LHAPDF
+set /Herwig/Shower/ShowerHandler:PDFA LHAPDF
+set /Herwig/Shower/ShowerHandler:PDFB LHAPDF
+
+cd /Herwig/MatrixElements/Matchbox/Phasespace
+create Herwig::MamboPhasespace MamboPS
+set MamboPS:CouplingData PhasespaceCouplings
+cd /Herwig/MatrixElements
+create Herwig::MEInstanton MEInstanton Instantons.so
+insert SubProcess:MatrixElements[0] MEInstanton
+set MEInstanton:Phasespace /Herwig/MatrixElements/Matchbox/Phasespace/MamboPS
+set MEInstanton:Processes GG
+set MEInstanton:TopologicalCharge Instanton
+set MEInstanton:MEModeling KKS
+set MEInstanton:QuarkPairs VariableKKS
+set MEInstanton:KKSBottomMass 4.18*GeV
+set MEInstanton:GluonCounting FinalState
+set MEInstanton:NAdditional 25
+set MEInstanton:FactorizationScale sHatOverN
+set MEInstanton:ColourConnections Random3
+create ThePEG::Cuts /Herwig/Cuts/InstantonCuts
+set /Herwig/EventHandlers/EventHandler:Cuts /Herwig/Cuts/InstantonCuts
+set /Herwig/Cuts/InstantonCuts:MHatMin 100*GeV
+set /Herwig/Cuts/InstantonCuts:MHatMax 200*GeV
+
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:Format GenEvent
+set /Herwig/Analysis/HepMC:Filename instanton.hepmc
+saverun instanton /Herwig/Generators/EventGenerator

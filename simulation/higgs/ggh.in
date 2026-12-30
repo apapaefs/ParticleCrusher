@@ -1,0 +1,12 @@
+# Single Higgs production, gluon fusion only
+read snippets/PPCollider.in
+set /Herwig/Generators/EventGenerator:EventHandler:LuminosityFunction:Energy 13600
+do /Herwig/Particles/h0:SelectDecayModes h0->b,bbar;
+cd /Herwig/MatrixElements
+insert SubProcess:MatrixElements[0] MEHiggs
+set MEHiggs:Process gg
+
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:Format GenEventHepMC3
+set /Herwig/Analysis/HepMC:Filename ggh.hepmc
+saverun ggh /Herwig/Generators/EventGenerator
