@@ -337,9 +337,10 @@ export class Mission {
         const angle = direction + (Math.ceil((j % 12) / 2) * (j % 2 ? 1 : -1) * Math.PI) / 6
         const reach = gap + (Math.floor(j / 12) * 30) / scale
         x = Math.min(p.w - 22 / scale, Math.max(22 / scale, axis[0] + reach * Math.cos(angle)))
-        const top = x * scale < 146 && showReadout ? 110 : 78
+        const top = x * scale < 195 && showReadout ? 110 : 78
         y = Math.min(p.h - 58 / scale, Math.max(top / scale, axis[1] + reach * Math.sin(angle)))
         if (this.filters.cones && j < 36 && Math.hypot(x - axis[0], y - axis[1]) < gap - 1) continue
+        if (j < 24 && this.display.coversTower(x, y, 24 / scale)) continue
         if (placed.every(([a, b]) => Math.max(Math.abs(x - a), Math.abs(y - b)) * scale > 36)) break
       }
       placed.push([x, y])

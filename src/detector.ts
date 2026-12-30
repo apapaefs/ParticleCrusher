@@ -1,9 +1,14 @@
 import { Pixels, type Point } from './pixels.ts'
+import type { Upgrades } from './measurement.ts'
 
 type Surface = Pick<Pixels, 'w' | 'h' | 'rect' | 'glow' | 'line' | 'poly'>
 
 const tau = Math.PI * 2
-const iron = ['#101528', '#182440', '#223452', '#314a6e', '#46688d', '#658bad', '#87b8d1', '#bfecfb']
+const steel = ['#101528', '#182440', '#223452', '#314a6e', '#46688d', '#658bad', '#87b8d1', '#bfecfb']
+const violet = ['#160e30', '#271b4b', '#443478', '#60499a', '#7a5ccc', '#ad82ff', '#d2adff', '#f7e7ff']
+const gold = ['#29192a', '#58302a', '#8e4421', '#bf6622', '#e58a29', '#ffb939', '#ffe28b', '#fff5c3']
+const cyan = ['#0b1e36', '#12416a', '#166e99', '#2ba4c9', '#77ebfc']
+const mint = ['#0a2733', '#105650', '#218474', '#39c599', '#88f9cd']
 const copper = ['#351a32', '#6c2b36', '#a74433', '#cf582c', '#f17e38', '#ffac54', '#ffcf7c', '#fff0ad']
 const shade = (palette: string[], index: number) => palette[Math.min(7, Math.max(0, Math.round(index)))]
 
@@ -19,6 +24,8 @@ export class Camera {
   offsetY = 0
   beamDepth = 0
   nearAngle = 0
+  // Full-event tower tips set the framing even before the first arrival.
+  towerTips: [number, number, number][] = []
   project!: (x: number, y: number, z: number) => Point
 
   setView(endOn: boolean) {
@@ -53,7 +60,18 @@ export class Camera {
       diameter * Math.sqrt(Math.max(0, 1 - axis * axis)) + 17.5 * Math.abs(axis)
     const width = extent(zx, 10.9),
       height = extent(zy, 11.6)
-    const k = Math.min(w / (width + 1.6), h / height) * this.zoom
+    let fit = Math.min(w / (width + 1.6), h / height)
+    if (this.showDetector)
+      for (const [x, y, z] of this.towerTips) {
+        const u = z * cy - x * sy,
+          v = y * cp - (x * cy + z * sy) * sp
+        fit = Math.min(
+          fit,
+          Math.max(1, w / 2 - 3) / Math.abs(u * cr - v * sr),
+          Math.max(1, h / 2 - 3) / Math.abs(u * sr + v * cr),
+        )
+      }
+    const k = fit * this.zoom
     this.pixelsPerMetre = k
     const cx = w * (0.5 + this.offsetX),
       centerY = h * (0.5 + this.offsetY)
@@ -93,8 +111,15 @@ function background(p: Surface) {
 
 /** The chamber is drawn once per camera change. In the cutaway the front
  * tracker is transparent, so tracks can be inspected through the shell. */
-export function drawDetector(p: Surface, camera: Camera) {
+export function drawDetector(
+  p: Surface,
+  camera: Camera,
+  kit: Upgrades = { tracker: 0, calorimeter: 0, vertex: 0 },
+  fcc = false,
+) {
   background(p)
+  const iron = fcc ? violet : steel
+  const { calorimeter, tracker, vertex } = kit
   const k = camera.frame(p.w, p.h)
   const { project, endOn, beamDepth, nearAngle } = camera
   const near = beamDepth < 0 ? -1 : 1
@@ -153,7 +178,7 @@ export function drawDetector(p: Surface, camera: Camera) {
     for (const z of [8.8, 9.55, 10.3, 11.15, 12, 13, 13.3, 14.2, 15, 15.2]) {
       if (z < start) continue
       const r = z < 9.6 ? 0.76 : z < 10.5 ? 0.64 : z < 12.3 ? 0.96 : z < 13.4 ? 0.77 : z < 15 ? 0.95 : 1.3
-      arc(z * sign, r, nearAngle - tau / 4, nearAngle + tau / 4, '#67f1ff')
+      arc(z * sign, r, nearAngle - tau / 4, nearAngle + tau / 4, fcc ? violet[7] : '#67f1ff')
     }
     for (const d of [-1, 1]) {
       const a = nearAngle + d * 0.32
@@ -226,8 +251,26 @@ export function drawDetector(p: Surface, camera: Camera) {
     wheel(layer(-0.36), layer(0.36), 3.88, 5.34, iron, 24, true)
     wheel(layer(0.36), layer(0.6), 4.52, 5.18, copper, 32, false)
     wheel(layer(0.6), layer(0.78), 4.27, 4.58, iron, 32, false)
-    arc(layer(0.8), 4.16, 0, tau, '#79effe')
-    arc(layer(0.8), 4.07, 0, tau, '#276684')
+    arc(layer(0.8), 4.16, 0, tau, fcc ? violet[6] : '#79effe')
+    arc(layer(0.8), 4.07, 0, tau, fcc ? violet[3] : '#276684')
+    if (calorimeter) {
+      // One row of sampling plates, then a second ring of finer readout tiles.
+      for (let j = 0; j < 24; j++) {
+        const a = (j * tau) / 24
+        const light = 3 + Math.sin(a) * 1.4 - Math.cos(a)
+        const z = layer(0.8)
+        face(z, 4.55, 5.13, a + 0.02, a + 0.24, gold[0])
+        face(z, 4.61, 5.06, a + 0.04, a + 0.22, shade(gold, light))
+        face(z, 4.94, 5.06, a + 0.04, a + 0.22, shade(gold, light + 2))
+        if (calorimeter > 1) {
+          face(z, 4.64, 4.79, a + 0.07, a + 0.19, gold[6])
+          for (const b of [a + 0.02, a + 0.15]) {
+            face(z, 4.21, 4.45, b, b + 0.1, shade(gold, light + 1))
+            face(z, 4.21, 4.28, b, b + 0.1, gold[6])
+          }
+        }
+      }
+    }
     for (let j = 0; j < 12; j++) {
       const a = (j * tau) / 12
       face(layer(0.81), 4.35, 5.28, a - 0.042, a + 0.042, iron[1])
@@ -245,6 +288,45 @@ export function drawDetector(p: Surface, camera: Camera) {
     }
   }
 
+  // Open instrument drums. Longitudinal staves cover only the back half,
+  // leaving the interaction point visible through the front support rings.
+  function drum(r: number, length: number, n: number, depth: number, colors: string[]) {
+    const step = tau / n
+    const end = length * near
+    if (!endOn)
+      for (let i = 0; i < n; i++) {
+        const a = i * step
+        const b = a + step * 0.62
+        if (!facing((a + b) / 2)) {
+          side(-end, end, r, a, b, colors[0] + 'c0')
+          p.line(at(-end, r, a), at(end, r, a), colors[1])
+          if (i % 2 === 0) {
+            const edge = a + step * 0.18
+            for (const sign of [-1, 1]) {
+              const z = sign * length
+              side(z, z * 0.52, r, a, edge, colors[2])
+              side(z * 0.79, z * 0.72, r, a, a + step * 0.48, colors[3])
+            }
+          }
+        }
+      }
+    for (const z of endOn ? [end] : [-end, end]) {
+      for (let i = 0; i < n; i++) {
+        const a = i * step
+        const b = a + step * 0.89
+        const lit = endOn || !facing((a + b) / 2)
+        face(z, r - depth, r, a, b, colors[lit ? 2 : 1])
+        p.line(at(z, r, a), at(z, r, b), colors[lit ? 3 : 2])
+        if (i % 2 === 0) {
+          const c = a + step * 0.25
+          const d = a + step * 0.64
+          face(z, r - depth, r + 0.08, c, d, colors[0])
+          face(z, r - depth * 0.74, r - depth * 0.22, c, d, colors[lit ? 4 : 3])
+        }
+      }
+    }
+  }
+
   if (camera.showDetector) {
     if (!endOn) {
       pipe(-near)
@@ -256,6 +338,14 @@ export function drawDetector(p: Surface, camera: Camera) {
         if (facing((a + b) / 2)) continue
         side(-6.8, 6.85, 4.48, a, b, j % 2 ? '#0c192c' : '#102239')
         p.line(at(-6.8, 4.48, a), at(6.85, 4.48, a), '#193651')
+        if (calorimeter) {
+          const pitch = 2.2 / calorimeter
+          for (let i = -3 * calorimeter; i < 3 * calorimeter; i++) {
+            const z = i * pitch
+            side(z + 0.1, z + pitch - 0.1, 4.47, a + 0.012, b - 0.012, (i + j) % 2 ? '#30202a' : '#241c2a')
+            side(z + 0.1, z + 0.24, 4.47, a + 0.035, b - 0.035, '#663828')
+          }
+        }
       }
       for (const z of [-6.6, -4.5, -2.3, 0, 2.3, 4.5, 6.6]) {
         arc(z, 4.45, nearAngle + tau / 4, nearAngle + (3 * tau) / 4, '#365376')
@@ -287,6 +377,17 @@ export function drawDetector(p: Surface, camera: Camera) {
             p.line(at(u + 0.05, 4.15, a), at(u + 0.05, 4.84, a), iron[4 + l])
           }
           p.line(at(z + 0.28, 4.65, a), at(z + 1.35, 4.65, a), iron[1])
+          if (calorimeter) {
+            const pitch = 1.38 / calorimeter
+            for (let i = 0; i < calorimeter; i++) {
+              const from = z + 0.18 + i * pitch
+              const to = from + pitch - 0.06
+              p.poly([at(from, 4.27, a), at(to, 4.27, a), at(to, 4.81, a), at(from, 4.81, a)], gold[2 + l])
+              p.line(at(from, 4.8, a), at(to, 4.8, a), gold[5 + l])
+              p.line(at(from + 0.08, 4.57, a), at(to - 0.08, 4.57, a), gold[4 + l])
+            }
+            continue
+          }
           for (let i = 0; i < 3; i++) {
             const [x, y] = at(z + 0.32 + i * 0.19, 4.55, a)
             p.rect(x, y, 2, 1, j % 3 === 0 ? '#ffcd79' : '#75dafa')
@@ -309,6 +410,10 @@ export function drawDetector(p: Surface, camera: Camera) {
         p.line(at(0, i % 4 === 0 ? 0.65 : 2.5, a), at(0, 4, a), '#1c3e58', 2)
       }
     }
+    if (tracker) drum(2.5, 5.4, 24, 0.23, cyan)
+    if (tracker > 1) drum(1.45, 3.9, 16, 0.2, cyan)
+    if (vertex > 1) drum(1.04, 2.65, 12, 0.17, mint)
+    if (vertex) drum(0.65, 1.85, 8, 0.16, mint)
     endcap(near * 7.52)
     if (!endOn) pipe(near)
   }

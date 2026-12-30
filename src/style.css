@@ -391,6 +391,40 @@ i {
 #filterPanel [aria-pressed='mixed']::before {
   content: '−';
 }
+.towerLayer > span {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 3px;
+}
+.towerLayer i {
+  width: 7px;
+  height: 8px;
+  background: #e85c32;
+  border-top: 3px solid #ffdc72;
+  box-shadow: inset -2px 0 #9e3644;
+}
+.towerLayer i:nth-child(2) {
+  height: 15px;
+}
+.towerLayer i:nth-child(3) {
+  height: 23px;
+}
+#showTowers[aria-pressed='false'] + span {
+  opacity: 0.35;
+}
+@media (max-width: 760px) {
+  #filterPanel {
+    padding: 6px;
+  }
+  #filterPanel button,
+  #filterPanel #showAll {
+    height: 30px;
+  }
+  #filterPanel > div + div {
+    margin-top: 3px;
+  }
+}
 .legend,
 .hint {
   gap: 18px;
@@ -1082,6 +1116,10 @@ dd {
 }
 #signal {
   display: flex;
+  white-space: nowrap;
+  width: max-content;
+  background: #070d1d99;
+  padding: 1px 3px;
   align-items: center;
   color: #ffc581;
   gap: 6px;
@@ -1095,6 +1133,31 @@ dd {
   box-shadow: 4px 0 #f3a043;
   background: #a05330;
   margin-right: 4px;
+}
+#deposited {
+  color: #ffdd93;
+  letter-spacing: 0;
+  border-left: 1px solid #806347;
+  padding-left: 6px;
+}
+#deposit,
+#cellTotal {
+  color: #ffce85;
+}
+@media (max-width: 760px) {
+  #details dt:has(+ :is(#deposit, #cellTotal)) {
+    grid-column: 1;
+  }
+  #details :is(#deposit, #cellTotal) {
+    grid-column: 2/-1;
+    margin: 0;
+  }
+}
+@container (max-width:355px) {
+  #signal {
+    gap: 4px;
+    letter-spacing: 0;
+  }
 }
 #notice {
   z-index: 2;

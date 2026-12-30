@@ -4,6 +4,14 @@ After the opening tutorial, Collider Run, Event Mix and the FCC tour apply the [
 
 The design draws on [CMS tracking and vertex measurements](https://arxiv.org/abs/1405.6569), [CMS particle-flow reconstruction](https://arxiv.org/abs/1706.04965) and [ATLAS electron and photon energy calibration](https://arxiv.org/abs/2309.05471). All numerical settings below are illustrative gameplay choices. The same detector travels between colliders. These settings cannot predict the performance of any experiment.
 
+## Energy towers
+
+The barrel and two endcaps follow the general layout of the [CMS detector](https://cms.cern/news/detector-overview). The game uses a simple [energy deposit model](../src/response.ts). At the first crossing of an active cell, electrons, positrons and photons contribute their full displayed energy. Hadrons contribute 75% and muons contribute up to 2 GeV each. These are game settings. The model omits material transport and showers inside the detector. It uses the measured energy where available, with no second resolution fluctuation.
+
+The beam opening covers radii below 0.5 m on either endcap. Every other cell sums the contributions from visible particles that have arrived by the current time. Inspection singles out one particle while its cell keeps the sum of all visible hits. Hiding a charge removes those contributions. Switching the tower drawing off leaves the energy sums unchanged.
+
+The [display](../src/towers.ts) sets one linear scale from the largest final cell deposit across the barrel and both endcaps, before charge filtering. That cell reaches a drawing height of 3.1 m. On long towers the divisions mark fifths of this maximum. Barrel towers point radially out and endcap towers point along the positive or negative beam axis. A tower pointing towards the camera looks shorter. Tap it to read the energy in GeV. These display values do not enter jet reconstruction or scoring.
+
 ## What stays fixed
 
 The game starts each reading from the original collision. The event seed and particle barcode determine a uniform random number for detection and two independent Gaussian fluctuations for momentum or energy and track offset. Replaying a collision or buying an upgrade uses the same draws. Raising a detection efficiency can recover particles. A sharper resolution reduces the fluctuations on existing signals. Individual jet masses can still move in either direction when constituents return.

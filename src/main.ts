@@ -8,6 +8,7 @@ import { Challenges } from './challenges.ts'
 import type { ShiftMode } from './shift.ts'
 import { stations, type Mode } from './run.ts'
 import { Career } from './career.ts'
+import { deposit } from './response.ts'
 import { Shop } from './shop.ts'
 import { samples, sampleSource } from './samples.ts'
 import { impact, pt as transverse, type Channel } from './game.ts'
@@ -44,8 +45,36 @@ const local =
   location.protocol === 'http:' &&
   ['localhost', '127.0.0.1'].includes(location.hostname)
 const threshold = el('threshold') as HTMLSelectElement
-display.onCells = (n) => {
-  el('cells').textContent = String(n)
+const energyText = (value: number) => Number(value.toPrecision(4)) + ' GeV'
+display.onCells = (cells, selected) => {
+  const total = cells.reduce((sum, c) => sum + c.energy, 0)
+  el('cells').textContent = String(cells.length)
+  el('deposited').textContent = energyText(total)
+  if (inspecting) {
+    const item = el('cellTotal')
+    if (item)
+      item.textContent = selected
+        ? energyText(selected.energy) + ' · ' + selected.count + ' hit' + (selected.count === 1 ? '' : 's')
+        : '—'
+  }
+}
+const towerControl = button('showTowers')
+const towerKey = 'particleCrusher.energyTowers'
+try {
+  display.showTowers = localStorage.getItem(towerKey) !== 'false'
+} catch {
+  /* Session only. */
+}
+towerControl.setAttribute('aria-pressed', String(display.showTowers))
+towerControl.onclick = () => {
+  display.showTowers = !display.showTowers
+  towerControl.setAttribute('aria-pressed', String(display.showTowers))
+  try {
+    localStorage.setItem(towerKey, String(display.showTowers))
+  } catch {
+    /* Session only. */
+  }
+  display.invalidate()
 }
 const frame: Frame = { tracks: [], toy: true, time: 40, hidden: new Set() }
 const filters = new Filters(frame.hidden, () => {
@@ -69,6 +98,7 @@ const shift = (value: string): value is ShiftMode => value === 'trigger' || valu
 const director = () => (journey(mode) ? campaign : shift(mode) ? challenges : undefined)
 const blind = () => shift(mode) && !challenges.current.complete
 function wallet() {
+  display.equip(career.upgrades, journey(mode) && !!campaign.current?.fcc)
   el('wallet').textContent = career.balance.toLocaleString('en-US')
   el('fccOption').textContent = career.fcc ? 'FCC tour' : 'FCC tour · Locked'
 }
@@ -285,6 +315,8 @@ function describe(original: Particle) {
     ['Hit', '—'],
     ['Status', p.status],
     ['Vertex', p.vertex || '—'],
+    ['Deposit', '—'],
+    ['Cell total', '—'],
   ]
   if (reading)
     rows.unshift([
@@ -297,6 +329,8 @@ function describe(original: Particle) {
     const dt = document.createElement('dt'),
       dd = document.createElement('dd')
     if (key === 'Hit') dd.id = 'hit'
+    if (key === 'Deposit') dd.id = 'deposit'
+    if (key === 'Cell total') dd.id = 'cellTotal'
     dt.textContent = String(key)
     dd.textContent = String(val)
     el('details').append(dt, dd)
@@ -310,12 +344,17 @@ function updateHint() {
   const track = frame.tracks.find((t) => t.particle.id === frame.selected)
   const hit = track?.points.at(-1)
   const surface = track?.hit === 0 ? 'Barrel' : track?.hit === 1 ? '+Z cap' : '−Z cap'
+  const energy = track ? deposit(track) : 0
+  el('deposit').textContent =
+    track?.hit !== undefined && hit && hit.t <= frame.time && !frame.hidden.has(charge(track.particle.pid)!)
+      ? energyText(energy)
+      : '—'
   el('hit').textContent =
     track?.hit === undefined || !hit
       ? '—'
       : hit.t > frame.time
         ? 'In flight'
-        : surface + ' ' + hit.t.toFixed(1) + ' ns'
+        : (energy ? surface : 'Beam gap') + ' ' + hit.t.toFixed(1) + ' ns'
   const reason = director()?.reading?.missed.has(frame.selected!)
     ? 'Missed by the detector. Showing generator values.'
     : !track
@@ -383,7 +422,7 @@ function inspect(on: boolean, id?: number) {
     if (list.selectedIndex === -1) list.selectedIndex = 0
     showSelection()
   } else {
-    el('tip').textContent = 'Tap a track to inspect a particle'
+    el('tip').textContent = 'Tap a track or tower to inspect a particle'
     frame.selected = undefined
     resetView()
   }
@@ -473,6 +512,7 @@ function gate(open: boolean, problem?: string) {
 function showEvent(live: LiveStream | undefined, first: boolean) {
   frame.toy = mode === 'toy'
   const stage = journey(mode) ? campaign.current : undefined
+  display.equip(career.upgrades, !!stage?.fcc)
   document.body.classList.toggle('shift', shift(mode))
   document.body.classList.toggle('peakShift', mode === 'peak')
   if (shift(mode)) {

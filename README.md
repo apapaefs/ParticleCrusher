@@ -39,6 +39,8 @@ Every point scored, including in practice, also goes into the [shop balance](out
 | Vertex sensor            | 175, then 400  | Typical central high-momentum offset error falls from 55 to 25 to 10 µm. This reduces false signs of a displaced decay.                                                             |
 | Future Circular Collider | 1,200          | Unlock the [FCC-hh tour](simulation/fcc/README.md) with eight native Herwig 7 events at 100 TeV, alternating single and double Higgs production. The expert bonus applies here too. |
 
+Each purchase changes the detector you see. Tracker upgrades add segmented cyan drums, calorimeter upgrades add gold sampling plates and vertex upgrades add mint silicon layers close to the beam. Look **End-on** for the new rings or rotate the **3D** view to see the layers along the barrel. The [side-by-side comparison](output/Detector-Upgrades.png) shows the starting detector, the first upgrades and the fully upgraded detector with violet FCC supports, from left to right.
+
 The [game detector](simulation/detector.md) uses illustrative settings. Each labelled object keeps its leading particle so even a basic detector leaves the puzzle playable. An upgrade measures the same collision again with the same random draws. Watch how the number of particles, jet masses and offset counts change. A single mass estimate can move further from 125 even with a better detector.
 
 **Event Mix** shuffles a set of six challenges, one per signature from the first chapter. Buying FCC-hh adds a single and a double Higgs event at 100 TeV to each new set. **Shuffle** skips an event and breaks your streak if the puzzle was still open. Events come from selected archives and the frequency of each challenge is a game choice. Use `#mix` to open this mode directly or `#fcc` to resume an unlocked tour.
@@ -103,13 +105,15 @@ Prepared run files, the HiggsPair plugin and the FastJet helper are cached under
 
 1. Press **Space** to pause or replay the event. In **Toy pp**, press **Collide** to generate another collision.
 2. Choose **End-on**. Switch off **Neutral** and **Negative** in the legend. Lower **Magnetic field** to zero and then below zero. The same positive particles first straighten and then bend the other way.
-3. Tap a path to enter **Inspect**. Scroll, pinch or use **+** and **−** to zoom up to 8×. Drag to pan. Tap **Pan** to switch to rotation. Tap the zoom value to centre the view again.
+3. Tap a path or an orange energy tower to enter **Inspect**. A tower selects the particle that contributed the most energy to that cell. Compare its **Deposit** with the **Cell total** and number of hits. Scroll, pinch or use **+** and **−** to zoom up to 8×. Drag to pan. Tap **Pan** to switch to rotation. Tap the zoom value to centre the view again.
 4. Use the arrows or particle list to inspect another particle, including incoming and intermediate states. The momentum, energy, pseudorapidity and azimuth come from the event record at production. The vertex field gives the production vertex ID. Once a trajectory reaches the detector, **Hit** gives its surface and arrival time.
 5. Press **Esc** or **I** to leave Inspect. If the event was playing, it continues. Scrubbing the timeline pauses playback at the chosen time. **Space** plays, pauses or replays the same event. Buttons with keyboard focus also respond to Space.
 
 **3D** resets the oblique view. Drag horizontally to orbit the whole detector through 360° and vertically to change the pitch. The detector, hit cells, jet axes and particle positions share the same projection. **End-on** looks along the beam and is the initial view on narrow phones. Drag horizontally in that view to roll the apparatus. The layers button hides the detector. On phones the magnifying glass opens Inspect and the upload icon opens a local file.
 
 Open [**Filters**](output/Jet-Cones.png) to switch **Charged**, **Neutral** and **Jets** on or off independently. Choose **Only** beside a group to isolate it, or **Show all** to bring everything back. The colour legend also switches each charge sign separately. Hiding a path hides its detector signal. The event, jet constituents, selected candidates and score stay the same. Each campaign level starts with its targets visible.
+
+**Filters → Energy towers** switches the [orange bars on the outside of the detector](output/Energy-Towers.png) on or off. The browser remembers this setting. The counter beside **CELLS** shows the sum of the visible deposits in GeV even with towers off. **End-on** gives the clearest comparison around the barrel. Rotate into a side view to compare the two endcaps.
 
 Use **Cones** (the cone icon on small screens) to draw short, translucent cones along the jet directions. They start off and the browser remembers your choice when storage is available. The cone width gives a visual guide to the spread. In a Higgs hunt the axes follow the scored jets. In exploration, switching on jets or cones runs the [browser jet finder](src/browser-jets.ts) on the event, including a loaded HepMC file. It shows up to six leading anti-kT jets with R = 0.4, pT ≥ 10 GeV/c and |η| ≤ 2.5. Single-particle levels use track or photon markers instead.
 
@@ -156,7 +160,9 @@ For this first test the detector has a 4 m radius and 7 m half-length. The field
 
 The display uses common status-1 particles with known charges, no end vertex and a production point inside the volume. It skips neutrinos and unrecognised particle IDs. The full particle list remains available in Inspect. **Min pT** starts at 1 GeV/c. Set it to **Off** to see all eligible paths.
 
-The toy detector groups first contacts into 64 azimuthal sectors with 28 longitudinal barrel bins and eight radial bins per endcap. An amber cell flashes at arrival, with brightness based on the summed incident energy. Scrubbing back removes later hits. Particles still curling inside at 40 ns do not cause a hit. The response has no material interactions, showers in matter or calibrated calorimeter physics.
+The toy detector groups first contacts into 64 azimuthal sectors with 28 longitudinal barrel bins and seven active radial rings on each endcap. The central 0.5 m in radius is open for the beam. Each active cell flashes amber at arrival and its tower grows as further particles hit it. Scrubbing back removes later hits. Particles still curling inside at 40 ns give no signal.
+
+The [tower height](src/towers.ts) is proportional to the [estimated energy deposited](simulation/detector.md#energy-towers) in that cell. Twice the energy gives twice the height within a collision. The scale stays fixed during playback, inspection and charge filtering. Changing the event, field or minimum pT recomputes it. Use the GeV readout to compare different collisions.
 
 The [toy and file sources](src/sources.ts), [embedded samples](src/samples.ts) and [live stream](src/live.ts) yield the same EventRecord on demand. The toy source and [WebAssembly worker](src/wasm-worker.ts) generate new events inside the browser. Live Herwig sends compressed batches of complete HepMC records with the jet constituent IDs and parent Higgs IDs for scored rounds.
 

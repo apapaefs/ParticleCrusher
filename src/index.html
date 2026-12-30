@@ -186,14 +186,16 @@
           <section class="view">
             <div
               id="screen"
-              aria-label="Particle trajectories in the detector. Drag to rotate and tap a track for details."
+              aria-label="Particle trajectories in the detector. Drag to rotate and tap a track or tower for details."
             ></div>
             <div id="targets" aria-label="Collision targets"></div>
             <div class="top hud">
               <div class="event">
                 <div id="source"><span></span><i id="mode"></i></div>
                 <div id="number"></div>
-                <div id="signal"><i></i><output id="cells">0</output> CELLS</div>
+                <div id="signal" title="Fired cells and total visible energy deposited">
+                  <i></i><output id="cells">0</output> CELLS <output id="deposited">0 GeV</output>
+                </div>
                 <div id="readout" hidden title="Particles detected before display cuts"></div>
               </div>
               <div class="viewbuttons">
@@ -246,6 +248,16 @@
                     <div id="jetLayer">
                       <button id="showJets" aria-pressed="true">Jets</button>
                       <button id="onlyJets" aria-label="Only jets">Only</button>
+                    </div>
+                    <div class="towerLayer">
+                      <button
+                        id="showTowers"
+                        aria-pressed="true"
+                        title="Show energy deposits on the outer detector"
+                      >
+                        Energy towers
+                      </button>
+                      <span aria-hidden="true"><i></i><i></i><i></i></span>
                     </div>
                   </div>
                 </div>
@@ -380,7 +392,7 @@
         </button>
       </section>
       <footer>
-        <span id="tip">Tap a track to inspect a particle</span>
+        <span id="tip">Tap a track or tower to inspect a particle</span>
         <button id="return" hidden>Back to generator</button>
       </footer>
     </main>
@@ -568,7 +580,9 @@
       </p>
       <p>
         <b>Min pT</b> filters paths and hits. Amber cells light up at the first contact with the barrel or an
-        endcap. The challenge always uses the same jet candidates and clues, independent of display filters.
+        endcap. Each orange tower grows in proportion to the energy deposited in its cell. All towers in a
+        collision use the same scale. Tap a tower to see the largest contribution and the cell total. Switch
+        towers on or off in <b>Filters</b>.
       </p>
       <p>
         Select <b>QCD instanton</b> to explore two model events, or <b>Toy pp</b> for unlimited collisions.
@@ -595,9 +609,9 @@
         visual guide. Your score uses the same particles in every view.
       </p>
       <p>
-        <b>Inspect</b> (I) freezes the collision. Tap a track or step through the list to see particle data.
-        Pinch or scroll to zoom, drag to pan, or tap Pan to switch to rotation. Tap the zoom value to reset.
-        Exit with Esc or the close button.
+        <b>Inspect</b> (I) freezes the collision. Tap a track or tower or step through the list to see
+        particle data. Pinch or scroll to zoom, drag to pan, or tap Pan to switch to rotation. Tap the zoom
+        value to reset. Exit with Esc or the close button.
       </p>
       <p>
         Change the magnetic field to bend charged tracks or reverse their curvature. Neutral paths stay

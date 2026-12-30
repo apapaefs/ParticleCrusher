@@ -1,5 +1,7 @@
 import { CANVAS, Game, Scene } from 'phaser'
-import { firedCells, drawCells } from './response.ts'
+import { firedCells, drawCells, contact, type Cell } from './response.ts'
+import { drawTowers, towerScale, tower } from './towers.ts'
+import type { Upgrades } from './measurement.ts'
 import { Camera, drawDetector } from './detector.ts'
 import { Pixels, type Point } from './pixels.ts'
 import { charge, type Track } from './physics.ts'
@@ -35,10 +37,18 @@ export class EventDisplay extends Scene {
   private redraw = true
   private moved = true
   private paths = new Map<number, Point[]>()
+  private kit: Upgrades = { tracker: 0, calorimeter: 0, vertex: 0 }
+  private fcc = false
+  private scaleTracks?: Track[]
+  private perGeV = 0
+  private finalTowers: ReturnType<typeof tower>[] = []
+  private tall: { base: Point; tip: Point }[] = []
+  private towerPicks: ReturnType<typeof drawTowers> = []
+  showTowers = true
   tick: (delta: number) => void = () => {}
   underlay: (p: Pixels) => void = () => {}
   overlay: (p: Pixels) => void = () => {}
-  onCells: (n: number) => void = () => {}
+  onCells: (cells: Cell[], selected?: Cell) => void = () => {}
   frame!: Frame
   host!: HTMLElement
 
@@ -84,6 +94,26 @@ export class EventDisplay extends Scene {
     this.moved ||= cameraChanged
   }
 
+  equip(kit: Upgrades, fcc = false) {
+    if (
+      this.fcc === fcc &&
+      this.kit.tracker === kit.tracker &&
+      this.kit.vertex === kit.vertex &&
+      this.kit.calorimeter === kit.calorimeter
+    )
+      return
+    this.kit = { ...kit }
+    this.fcc = fcc
+    this.invalidate(true)
+  }
+
+  coversTower(x: number, y: number, margin: number) {
+    return (
+      this.camera3D.showDetector &&
+      this.tall.some((t) => distanceSquared(x, y, t.base, t.tip) < margin * margin)
+    )
+  }
+
   pick(u: number, v: number) {
     const { w, h } = this.layer
     let best = ((9 * w) / this.host.clientWidth) ** 2
@@ -97,24 +127,50 @@ export class EventDisplay extends Scene {
         }
       }
     }
+    // At an occupied tower, inspect the largest contributor. A nearer
+    // track is still selectable all the way up to its impact point.
+    for (let i = this.towerPicks.length - 1; i >= 0; i--) {
+      const { id, base, tip } = this.towerPicks[i]
+      const d = distanceSquared(u * w, v * h, base, tip)
+      if (d < best) {
+        best = d
+        picked = id
+      }
+    }
     return picked
   }
 
   update(_clock: number, delta: number) {
     this.tick(delta)
     if (!this.redraw) return
-    if (this.moved) drawDetector(this.chamber, this.camera3D)
+    const { tracks, time, hidden } = this.frame
+    if (this.scaleTracks !== tracks) {
+      this.scaleTracks = tracks
+      const final = firedCells(tracks, Infinity, new Set())
+      this.perGeV = towerScale(final)
+      this.finalTowers = final.map((c) => tower(c, this.perGeV))
+      this.camera3D.towerTips = this.finalTowers.flatMap((t) => t.top)
+      this.moved = true
+    }
+    if (this.moved) {
+      drawDetector(this.chamber, this.camera3D, this.kit, this.fcc)
+      // Reserve space for the full deposits so targets stay still during playback.
+      const { project } = this.camera3D
+      this.tall = this.finalTowers
+        .filter((t) => t.height > 0.6)
+        .map((t) => ({ base: project(...t.center), tip: project(...t.tip) }))
+    }
     this.moved = this.redraw = false
     const p = this.layer
     p.ctx.drawImage(this.chamber.ctx.canvas, 0, 0)
-    const { tracks, time, hidden } = this.frame
     const { project } = this.camera3D
     this.paths.clear()
+    this.towerPicks = []
     const center = project(0, 0, 0)
 
     // Negative time is a brief, illustrative beam approach before the toy collision.
     if (time < 0) {
-      this.onCells(0)
+      this.onCells([])
       const offset = -time * 2.7
       for (const sign of [-1, 1]) {
         const a = project(0, 0, sign * offset)
@@ -125,14 +181,19 @@ export class EventDisplay extends Scene {
       return
     }
     const cells = firedCells(tracks, time, hidden)
-    this.onCells(cells.length)
     const selectedTrack = tracks.find((t) => t.particle.id === this.frame.selected)
     const selected =
       selectedTrack && hidden.has(charge(selectedTrack.particle.pid)!) ? undefined : this.frame.selected
+    const address =
+      selectedTrack && selected !== undefined && selectedTrack.points.at(-1)!.t <= time
+        ? contact(selectedTrack)
+        : undefined
+    const active = address ? cells.find((c) => c.key === address.key) : undefined
+    this.onCells(cells, active)
     if (this.camera3D.showDetector) {
-      const shown =
-        selected === undefined ? cells : selectedTrack ? firedCells([selectedTrack], time, hidden) : []
+      const shown = selected === undefined ? cells : active ? [active] : []
       drawCells(p, this.camera3D, shown, time)
+      if (this.showTowers) this.towerPicks = drawTowers(p, this.camera3D, shown, this.perGeV, time)
     }
     this.underlay(p)
     const sparse = tracks.length < 320

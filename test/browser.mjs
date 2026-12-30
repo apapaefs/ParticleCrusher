@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { playRun } from './campaign-browser.mjs'
 import { playExtras } from './extra-browser.mjs'
 import { playShifts } from './shift-browser.mjs'
+import { playTowers } from './towers-browser.mjs'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL ?? 'chrome' })
 const game = pathToFileURL('output/ParticleCrusher.html').href
@@ -96,6 +97,7 @@ try {
   await playRun(browser, game, 1366, 768, true, campaignCones)
   await playExtras(browser, game)
   await playShifts(browser, game)
+  await playTowers(browser, game)
   const page = await open(1440, 900)
   const click = (id) => page.locator('#' + id).click()
   const ready = () => page.locator('#collide:enabled').waitFor()
