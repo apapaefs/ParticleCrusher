@@ -1,0 +1,12 @@
+# Gluon fusion with the Higgs forced to decay to two photons.
+read snippets/PPCollider.in
+set /Herwig/EventHandlers/Luminosity:Energy 13600
+do /Herwig/Particles/h0:SelectDecayModes h0->gamma,gamma;
+cd /Herwig/MatrixElements
+insert SubProcess:MatrixElements[0] MEHiggs
+set MEHiggs:Process gg
+
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:Format GenEventHepMC3
+set /Herwig/Analysis/HepMC:Filename diphoton.hepmc
+saverun diphoton /Herwig/Generators/EventGenerator

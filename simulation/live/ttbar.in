@@ -1,0 +1,12 @@
+# Top pair production at 13.6 TeV, with the standard Herwig decay modes
+read snippets/PPCollider.in
+set /Herwig/Generators/EventGenerator:EventHandler:LuminosityFunction:Energy 13600
+cd /Herwig/MatrixElements
+insert SubProcess:MatrixElements[0] MEHeavyQuark
+set MEHeavyQuark:QuarkType Top
+set MEHeavyQuark:Process Pair
+
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:Format GenEventHepMC3
+set /Herwig/Analysis/HepMC:Filename ttbar.hepmc
+saverun ttbar /Herwig/Generators/EventGenerator

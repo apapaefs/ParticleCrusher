@@ -4,10 +4,16 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "build:wasm": "node build.mjs --wasm",
+    "compile:wasm": "node simulation/wasm/build.mjs && python3 simulation/wasm/full/build.py",
+    "test:shower": "node simulation/wasm/run/compare.mjs",
+    "test:wasm": "npm run build:wasm && node test/wasm-browser.mjs",
+    "live": "npm run build && node simulation/live/server.mjs",
     "build:pages": "node build.mjs --pages",
     "test": "node --test test/*.test.ts",
     "check": "tsc --noEmit",
-    "test:browser": "npm run build && node test/browser.mjs"
+    "test:browser": "npm run build && node test/browser.mjs",
+    "test:live": "node test/live-browser.mjs"
   },
   "engines": {
     "node": ">=22.18"

@@ -1,1 +1,7 @@
 docs/index.html linguist-generated=true -diff
+simulation/wasm/luminosity.h linguist-generated=true
+simulation/wasm/*.wasm binary
+simulation/wasm/full/*.wasm binary
+simulation/wasm/full/shower.mjs linguist-generated=true -diff
+simulation/wasm/run/scalar.run linguist-generated=true -diff -text
+simulation/campaign/samples.json linguist-generated=true -diff

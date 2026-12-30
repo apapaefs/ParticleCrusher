@@ -14,6 +14,7 @@ export class Camera {
   endOn = false
   showDetector = true
   zoom = 1
+  pixelsPerMetre = 1
   offsetX = 0
   offsetY = 0
   beamDepth = 0
@@ -53,6 +54,7 @@ export class Camera {
     const width = extent(zx, 10.9),
       height = extent(zy, 11.6)
     const k = Math.min(w / (width + 1.6), h / height) * this.zoom
+    this.pixelsPerMetre = k
     const cx = w * (0.5 + this.offsetX),
       centerY = h * (0.5 + this.offsetY)
     this.project = (x, y, z) => {

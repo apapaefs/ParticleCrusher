@@ -1,0 +1,76 @@
+# Isolate one on-shell scalar decay in its rest frame. The adapter replaces
+# the auxiliary leptons and boosts the decay tree to the hard Higgs momentum.
+cd /Herwig/EventHandlers
+create ThePEG::FixedCMSLuminosity Luminosity FixedCMSLuminosity.so
+set EventHandler:LuminosityFunction Luminosity
+set Luminosity:Energy 125.25
+set EventHandler:BeamA /Herwig/Particles/e-
+set EventHandler:BeamB /Herwig/Particles/e+
+set EventHandler:Cuts:MHatMin 22.36*GeV
+clear EventHandler:Cuts:OneCuts
+clear EventHandler:Cuts:TwoCuts
+clear EventHandler:Cuts:MultiCuts
+set /Herwig/Particles/h0:NominalMass 125.25
+cd /Herwig/MatrixElements
+set SubProcess:PartonExtractor /Herwig/Partons/EEExtractor
+create Herwig::MEee2Higgs2SM ScalarDecay HwMELepton.so
+set ScalarDecay:Allowed Bottom
+insert SubProcess:MatrixElements 0 ScalarDecay
+
+# No incoming radiation or beam remnants in the decay calculation.
+cd /Herwig/Shower
+set ShowerHandler:MPIHandler NULL
+set ShowerHandler:PDFA NULL
+set ShowerHandler:PDFB NULL
+set ShowerHandler:PDFARemnant NULL
+set ShowerHandler:PDFBRemnant NULL
+set ShowerHandler:Interactions QCD
+set /Herwig/Particles/p+:PDF /Herwig/Partons/NoPDF
+set /Herwig/Particles/pbar-:PDF /Herwig/Partons/NoPDF
+set /Herwig/Particles/e+:PDF /Herwig/Partons/NoPDF
+set /Herwig/Particles/e-:PDF /Herwig/Partons/NoPDF
+set /Herwig/Particles/pomeron:PDF /Herwig/Partons/NoPDF
+
+# Only the final QCD splittings in defaults/Shower.in. The original Sudakov
+# objects, shower coupling, reconstruction and cluster tune stay in effect.
+create Herwig::SplittingGenerator FinalQCD
+set ShowerHandler:SplittingGenerator FinalQCD
+do FinalQCD:AddFinalSplitting u->u,g; QtoQGSudakovFSR
+do FinalQCD:AddFinalSplitting d->d,g; QtoQGSudakovFSR
+do FinalQCD:AddFinalSplitting s->s,g; QtoQGSudakovFSR
+do FinalQCD:AddFinalSplitting c->c,g; QtoQGSudakovFSR
+do FinalQCD:AddFinalSplitting b->b,g; QtoQGSudakovFSR
+do FinalQCD:AddFinalSplitting t->t,g; QtoQGSudakovFSR
+do FinalQCD:AddFinalSplitting g->g,g; GtoGGSudakovFSR
+do FinalQCD:AddFinalSplitting g->u,ubar; GtoQQbarSudakovFSR
+do FinalQCD:AddFinalSplitting g->d,dbar; GtoQQbarSudakovFSR
+do FinalQCD:AddFinalSplitting g->s,sbar; GtoQQbarSudakovFSR
+do FinalQCD:AddFinalSplitting g->c,cbar; GtoccbarSudakovFSR
+do FinalQCD:AddFinalSplitting g->b,bbar; GtobbbarSudakovFSR
+do FinalQCD:AddFinalSplitting g->t,tbar; GtoQQbarSudakovFSR
+
+# Only FFH is active in the forced scalar matrix element. The two unused
+# loop vertices have required non-null references to a VVS object. Point
+# both to the existing WWH object to keep loop libraries out of the run.
+# Never enable another production or decay channel in this setup.
+cd /Herwig
+create ThePEG::O1AlphaS Couplings/LOScalarAlphaS O1AlphaS.so
+set Model:QCD/RunningAlphaS Couplings/LOScalarAlphaS
+set Model:Vertex/HGG Vertices/WWHVertex
+set Model:Vertex/HPP Vertices/WWHVertex
+set Model:Vertex/HHH NULL
+set Model:Vertex/WWHH NULL
+
+# ThePEG saves all registered matchers, even those on unused cuts.
+cd /Herwig/Cuts
+set JetFinder:UnresolvedMatcher /Herwig/Particles/MatchAny
+set NJetsCut:UnresolvedMatcher /Herwig/Particles/MatchAny
+set JetCuts:UnresolvedMatcher /Herwig/Particles/MatchAny
+set PhotonIsolationCut:UnresolvedMatcher /Herwig/Particles/MatchAny
+rm MatchboxJetMatcher
+
+erase /Herwig/Generators/EventGenerator:AnalysisHandlers[0]
+set /Herwig/Generators/EventGenerator:PrintEvent 0
+set /Herwig/Generators/EventGenerator:DebugLevel 0
+read compact.in
+saverun scalar /Herwig/Generators/EventGenerator

@@ -4,6 +4,7 @@ import { charge } from './physics.ts'
 type FourVector = Pick<Particle, 'px' | 'py' | 'pz' | 'e'>
 export type Candidate = { ids: number[]; higgs?: number }
 export type Jet = Candidate & FourVector & { pt: number; displaced: number }
+export const jetRadius = 0.4
 export type Channel = 'ggh' | 'gghh' | 'instanton'
 export type Round = { channel: Channel; number: number; jets: Candidate[] }
 
@@ -41,19 +42,23 @@ export function reconstruct(event: EventRecord, candidates: Candidate[]): Jet[] 
   })
 }
 
-/** One shared parent barcode identifies a correct pair. The mass is a clue,
- * not a truth label. A player can retry without reusing a solved pair. */
+/** In the Higgs hunt each key is a parent barcode. Other objectives can
+ * supply their own matching keys, including a single-track search. */
 export class Hunt {
   selected: number[] = []
   solved: number[][] = []
   misses = 0
   points = 0
   jets: Jet[]
-  constructor(jets: Jet[]) {
+  readonly keys: (number | undefined)[]
+  readonly required: 1 | 2
+  constructor(jets: Jet[], keys = jets.map((j) => j.higgs), required: 1 | 2 = 2) {
     this.jets = jets
+    this.keys = keys
+    this.required = required
   }
   get target() {
-    return this.jets.filter((j) => j.higgs !== undefined).length / 2
+    return this.keys.filter((k) => k !== undefined).length / this.required
   }
   get complete() {
     return this.solved.length === this.target
@@ -72,14 +77,14 @@ export class Hunt {
   toggle(i: number) {
     if (!this.jets[i] || this.locked(i) || this.complete) return
     if (this.selected.includes(i)) this.selected = this.selected.filter((j) => j !== i)
-    else this.selected = [...this.selected.slice(-1), i]
+    else this.selected = [...this.selected, i].slice(-this.required)
   }
   submit() {
-    if (this.selected.length !== 2) return
-    const [a, b] = this.selected.map((i) => this.jets[i].higgs)
+    if (this.selected.length !== this.required) return
+    const [a, b] = this.selected.map((i) => this.keys[i])
     const pair = this.selected
     this.selected = []
-    if (a === undefined || a !== b) {
+    if (a === undefined || (this.required === 2 && a !== b)) {
       this.misses++
       return a !== undefined && b !== undefined ? 'split' : 'miss'
     }

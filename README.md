@@ -2,17 +2,61 @@
 
 [**Play Particle Crusher**](https://particle-crusher.pages.dev/) · [Read the concept note](output/pdf/Particle-Crusher-Concept.pdf)
 
-Hunt for Higgs bosons in simulated proton collisions. Rotate the pixel-art detector, follow the tracks and tag the jets that came from the same Higgs decay. You can also explore your own HepMC events in the browser.
+Start **Collider Run** to learn how to read a particle collision. Follow the tracks, tag jets and photons, choose the next beams and unlock detector tools. You can also explore your own HepMC events in the browser.
 
 For offline play, open **?** in the game and choose **Download game**. Open the saved HTML file in a browser. It includes the game, fonts, artwork, sample events and third-party notices.
 
-![Particle Crusher showing a Herwig gluon-fusion Higgs event](output/ParticleCrusher.png)
+![Collider Run tutorial showing a Herwig gluon-fusion Higgs event](output/Collider-Run.png)
 
 ## Play
 
-**Higgs hunt** opens with a Herwig collision. Tap two lettered jet markers or their rows. The display highlights their constituents and shows the invariant mass of the pair. Look for displaced charged tracks and a mass near 125 GeV/c². Press **Tag pair** to check your guess. In **Higgs pairs** you need to find two disjoint pairs, each from its own Higgs decay.
+**Collider Run** opens by default. The first three prompts walk you through a collision. Tap a glowing letter or its row to light up a spray of particles called a jet. Pick its partner and press **Tag pair**. The robot opens a short illustrated lesson at every level. You can turn the tutorial off, ask for a hint or use **Run map** to restart.
 
-Each mode has six rounds. A correct pair earns 100 points, reduced by 15 per miss to a minimum of 25. **Next event** advances even if you have not solved the current event. **Restart** or switching modes starts a fresh score. The **QCD instanton** and **Toy pp** modes are for exploration.
+| Level                      | What you do                                                                                                                                                            |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 · Higgs hunt             | Find the two jets whose tracks start away from the crash. Their combined mass gives a clue about the particle that made them.                                          |
+| 2 · Light signal           | Pair two photons from a Higgs. The vertex filter hides particles from a second collision, called pile-up.                                                              |
+| 3 and 4 · Choose the order | Zoom into the beams. Choose two gluons to generate a Higgs pair on the device and match four jets. Choose a quark and antiquark to hunt for two muons at the Tevatron. |
+| 5 · Proton probe           | Choose a 63 or 141 GeV electron–proton collision at the EIC. The outgoing electron gives an estimate of the momentum fraction carried by the struck parton.            |
+| 6 · Instanton bonus        | Find a proton and an antiproton in a simulated QCD instanton event. This is a hypothetical process. That pair alone is common in ordinary collisions.                  |
+
+Each find starts at 100 points and loses 15 per miss down to 25. Consecutive successes add 10, 20 and then 30 points per find. Solving without a hint after level one adds 25 per find. The finale adds 100. At 25 points the vertex filter becomes available in the photon level. At 200 points the mass scanner lets you compare possible partners in the two beam levels. The best score is saved in this browser when local storage is available.
+
+The run combines [selected native Herwig events](simulation/campaign/README.md) with a fresh WebAssembly Higgs pair. A saved pair is available from the beam screen. For free play, choose **Higgs hunt**, **Higgs pairs**, or an event source in the menu. **Inspect** pauses the collision so you can zoom, pan and check individual tracks.
+
+Each built-in Higgs challenge has six rounds. A correct pair earns 100 points, reduced by 15 per miss to a minimum of 25. **Next event** advances even if you have not solved the current event. **Restart** or switching modes starts a fresh score. The **QCD instanton** and **Toy pp** modes are for exploration.
+
+## Herwig 7 Lite in the browser
+
+Select **Herwig 7 Lite** for unlimited fresh events on the device. The static HTML embeds the background worker, two WebAssembly modules and a prepared ThePEG run configuration. It works offline and needs no Herwig installation. Choose **Higgs pairs** for gg → HH → bb̄bb̄ or **Higgs hunt** for gg → H → bb̄ with at least one additional reconstructed jet.
+
+The browser runs the **Contrib/HiggsPair** box and triangle calculation and the Herwig 7.3.0 angular-ordered final-state QCD shower and cluster hadronisation. It calls the full shower and cluster handlers independently for each Higgs. Hadron masses are fixed and subsequent decays use a restricted set of phase-space channels. The simulation starts at the incoming gluons. **Hard energy** is their total lab-frame energy. Initial-state radiation, beam remnants, MPI and Matchbox are off. See the [physics and build notes](simulation/wasm/README.md) and [native comparison](simulation/wasm/run/README.md).
+
+Use **Save HepMC** to download a collision. The file records the model, process, seed and attempt number. The queue refills in the background without changing the displayed event. The separate **Live Herwig** mode below uses a full native installation.
+
+## Live Herwig
+
+From the project directory, with Node.js 22.18 or newer and the project dependencies installed (`npm ci` on first setup), run
+
+```sh
+npm run live
+```
+
+Open [Live Herwig](http://127.0.0.1:7827/#live) for a fresh **Higgs hunt** using the native installation. Choose a process in the second row. The first batch takes a few seconds. Keep the terminal open while playing and press Ctrl+C there to stop the server. Set `LIVE_PORT` to change the port. [The local homepage](http://127.0.0.1:7827/) opens Collider Run.
+
+- **Higgs hunt** and **Higgs pairs** generate gg → H and gg → HH with H → bb̄. Play as many rounds as you like. FastJet clusters each event and the [shared selection](simulation/analyze-round.mjs) checks the decay history. Every b quark from a Higgs must match a different jet. A single-Higgs round also needs a third candidate. The queue contains only solvable rounds.
+- **QCD dijets**, **Top pair** and **QCD instanton** show every generated event for inspection. See the [dijet and top cards](simulation/live/README.md) and [instanton settings](simulation/exotic/README.md). Instantons are weighted model examples. The game makes no rate predictions.
+- **Save HepMC** downloads the current collision with its history and weights. The filename includes the process, random seed and Herwig event number. Event numbers restart in each batch. Use **Load HepMC** to revisit the collision without scoring.
+
+The [local server](simulation/live/server.mjs) listens only on 127.0.0.1. The static and downloaded games make no automatic requests to the native generator. Files you load stay in your browser.
+
+### Local installation and operation
+
+The tested installation is Herwig 7.3.0 with ThePEG 2.3.0, FastJet 3.5.1 and HepMC 3.2.5 on macOS. The default installation directory is `$HOME/Projects/Herwig/Herwig-REAL-stable-gcc-full`. To use another compatible installation, run `HERWIG_PREFIX=/path/to/prefix npm run live`. The [generator](simulation/live/generator.mjs) sources `bin/activate` in its own shell. The Higgs challenges build the FastJet helper with `g++-16` by default. Set `CXX` to choose another compatible compiler. Higgs pairs also require the configured [Contrib/HiggsPair sources](simulation/higgs/README.md) and Fortran compiler. The instanton card requires the local MAMBO and Instantons plugin and NNPDF31_nnlo_as_0118.
+
+The server launches one Herwig process at a time with a fresh seed for each ten-event batch. The [browser queue](src/live.ts) requests a refill when three or fewer events remain. It never advances a paused event. Changing process cancels pending work. If a batch has no playable rounds the server tries one more seed. **Retry** starts a fresh request after an error. Check the server terminal for details.
+
+Prepared run files, the HiggsPair plugin and the FastJet helper are cached under `tmp/live-herwig/`. Each batch uses its own temporary directory, removed after generation. Stop the server and clear that cache after changing external PDF sets or libraries. The generator installation and archived samples are left untouched.
 
 ## Move the detector and inspect particles
 
@@ -23,6 +67,10 @@ Each mode has six rounds. A correct pair earns 100 points, reduced by 15 per mis
 5. Press **Esc** or **I** to leave Inspect. If the event was playing, it continues. Scrubbing the timeline pauses playback at the chosen time. **Space** plays, pauses or replays the same event. Buttons with keyboard focus also respond to Space.
 
 **3D** resets the oblique view. Drag horizontally to orbit the whole detector through 360° and vertically to change the pitch. The detector, hit cells, jet axes and particle positions share the same projection. **End-on** looks along the beam and is the initial view on narrow phones. Drag horizontally in that view to roll the apparatus. The layers button hides the detector. On phones the magnifying glass opens Inspect and the upload icon opens a local file.
+
+Open [**Filters**](output/Jet-Cones.png) to switch **Charged**, **Neutral** and **Jets** on or off independently. Choose **Only** beside a group to isolate it, or **Show all** to bring everything back. The colour legend also switches each charge sign separately. Hiding a path hides its detector signal. The event, jet constituents, selected candidates and score stay the same. Each campaign level starts with its targets visible.
+
+Use **Cones** (the cone icon on small screens) to draw short, translucent cones along the jet directions. They start off and the browser remembers your choice when storage is available. The cone width gives a visual guide to the spread. In a Higgs hunt the axes follow the scored jets. In exploration, switching on jets or cones runs the [browser jet finder](src/browser-jets.ts) on the event, including a loaded HepMC file. It shows up to six leading anti-kT jets with R = 0.4, pT ≥ 10 GeV/c and |η| ≤ 2.5. Single-particle levels use track or photon markers instead.
 
 ## Herwig samples
 
@@ -38,7 +86,7 @@ The Higgs samples force H → bb̄ and include multiparton interactions. The ins
 
 ## Jet and flavour definitions
 
-[FastJet](https://www.fastjet.fr/) 3.5.1 clustered the game candidates offline with the [anti-kT algorithm](https://arxiv.org/abs/0802.1189), R = 0.4 and four-vector recombination. Inputs are positive-energy status-1 particles with nonzero transverse momentum, a recognised charge (including zero) and no end vertex, excluding neutrinos. We use up to the six hardest jets with pT ≥ 10 GeV/c and |η| ≤ 2.5. Letters follow azimuth order.
+The offline and live challenges use [FastJet](https://www.fastjet.fr/) with the [anti-kT algorithm](https://arxiv.org/abs/0802.1189), R = 0.4 and four-vector recombination. Inputs are positive-energy status-1 particles with nonzero transverse momentum, a recognised charge (including zero) and no end vertex, excluding neutrinos. We use up to the six hardest jets with pT ≥ 10 GeV/c and |η| ≤ 2.5. Letters follow azimuth order.
 
 The answer key uses the event history. Each b or b̄ daughter must have a distinct terminal bottom hadron with pT > 5 GeV/c among its descendants. The nearest hadron must lie within ΔR < 0.4 of the quark. The nearest candidate jet must be within ΔR < 0.4 of both, contain at least one hadron decay product and be unique to that daughter. Here ΔR uses η and φ. A correct pair has two matches to the same parent Higgs. The visible mass provides a clue and can differ from the parent mass.
 
@@ -59,7 +107,7 @@ I recommend **[Phaser 4](https://phaser.io/oss/docs) and TypeScript** for the fi
 
 [Firebird](https://github.com/eic/firebird) inspired the time controls. The camera presets and visibility controls draw on [Phoenix](https://github.com/HSF/phoenix/blob/main/guides/users.md), and stepping through local events draws on [PhoenixATLAS](https://github.com/ATLAS-experiment/PhoenixATLAS). This prototype has its own detector geometry and pixel artwork.
 
-## Physics and future generators
+## Physics and event sources
 
 The [toy source](src/physics.ts) samples pairs of particles with two sprays and a softer component. It boosts the final state to its rest frame, adds leading protons and chooses beam energies to conserve four-momentum. The event number seeds the sample. Energies vary between events. These are display fixtures without matrix elements, showers, hadronisation or cross-section predictions.
 
@@ -69,7 +117,7 @@ The display uses common status-1 particles with known charges, no end vertex and
 
 The toy detector groups first contacts into 64 azimuthal sectors with 28 longitudinal barrel bins and eight radial bins per endcap. An amber cell flashes at arrival, with brightness based on the summed incident energy. Scrubbing back removes later hits. Particles still curling inside at 40 ns do not cause a hit. The response has no material interactions, showers in matter or calibrated calorimeter physics.
 
-The [toy and file sources](src/sources.ts) and [embedded samples](src/samples.ts) yield the same EventRecord on demand. Only the toy source generates new events inside the browser. A future Herwig 7 integration can run in a separate process, pass one HepMC event per request to the reader and implement the same asynchronous source. The game loop need not wait for generation while drawing a frame.
+The [toy and file sources](src/sources.ts), [embedded samples](src/samples.ts) and [live stream](src/live.ts) yield the same EventRecord on demand. The toy source and [WebAssembly worker](src/wasm-worker.ts) generate new events inside the browser. Live Herwig sends compressed batches of complete HepMC records with the jet constituent IDs and parent Higgs IDs for scored rounds.
 
 ## Development
 
@@ -81,9 +129,14 @@ npm run check
 npm test
 npm run build
 npm run test:browser
+npm run test:wasm
 ```
 
+The normal build includes Herwig 7 Lite in the source menu. Use `npm run build:wasm` to also create `output/ParticleCrusher-Herwig7.html` which opens directly in the browser Higgs-pair challenge. The regular page supports the same start mode with the `#wasm` URL fragment.
+
 The build uses the supplied gzip files and precomputed [rounds](simulation/rounds.json). It produces `output/ParticleCrusher.html`. The tests cover both file formats, gzip streaming, event conservation, field reversal, time of flight, displaced vertices and detector boundaries. The browser checks exercise the offline file, pause and resume, track selection, touch zoom, file switching and several viewport sizes.
+
+For the optional native checks, set `HERWIG_PREFIX` before `npm test` to reproduce all twelve archived answers with FastJet. With `npm run live` running, use `npm run test:live` in a second terminal to exercise all five processes in Chrome, including scoring, downloads, inspection, cancellation and retry.
 
 ### Publishing the game
 

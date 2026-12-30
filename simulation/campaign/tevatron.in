@@ -1,0 +1,14 @@
+# Tevatron Run II energy, neutral-current Drell-Yan near the Z pole.
+read snippets/PPCollider.in
+set /Herwig/EventHandlers/EventHandler:BeamB /Herwig/Particles/pbar-
+set /Herwig/EventHandlers/Luminosity:Energy 1960
+cd /Herwig/MatrixElements
+insert SubProcess:MatrixElements[0] MEqq2gZ2ff
+set MEqq2gZ2ff:Process Muon
+set /Herwig/Cuts/MassCut:MinM 75*GeV
+set /Herwig/Cuts/MassCut:MaxM 105*GeV
+
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:Format GenEventHepMC3
+set /Herwig/Analysis/HepMC:Filename tevatron.hepmc
+saverun tevatron /Herwig/Generators/EventGenerator

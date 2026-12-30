@@ -24,8 +24,37 @@ for (const channel of ['ggh', 'gghh', 'instanton']) {
     samples.push({ ...round, record: gzipSync(event.raw).toString('base64') })
   }
 }
+const wasm = await readFile('simulation/wasm/higgs.wasm')
+const packed = async (path) =>
+  gzipSync(await readFile('simulation/wasm/' + path), { level: 9 }).toString('base64')
+const worker = await build({
+  entryPoints: ['src/wasm-worker.ts'],
+  define: {
+    __HIGGS_WASM__: JSON.stringify(wasm.toString('base64')),
+    __SHOWER_WASM__: JSON.stringify(await packed('full/shower.wasm')),
+    __SCALAR_RUN__: JSON.stringify(await packed('run/scalar.run')),
+    // Emscripten constructs a URL even with wasmBinary supplied. A blob worker
+    // has no relative URL base. The embedded module always supplies the bytes.
+    'import.meta.url': '"file:///shower.mjs"',
+  },
+  bundle: true,
+  minify: true,
+  target: 'es2022',
+  write: false,
+})
+const jetWorker = await build({
+  entryPoints: ['src/jet-worker.ts'],
+  bundle: true,
+  minify: true,
+  target: 'es2022',
+  write: false,
+})
 const bundle = await build({
-  define: { __SAMPLES__: JSON.stringify(samples) },
+  define: {
+    __SAMPLES__: JSON.stringify(samples),
+    __HIGGS_WORKER__: JSON.stringify(worker.outputFiles[0].text),
+    __JET_WORKER__: JSON.stringify(jetWorker.outputFiles[0].text),
+  },
   entryPoints: ['src/main.ts', 'src/style.css'],
   bundle: true,
   minify: true,
@@ -43,12 +72,29 @@ const licenses = await Promise.all(
     '@fontsource/ibm-plex-mono/LICENSE',
   ].map((file) => read('node_modules/' + file)),
 )
+const wasmNotices = (
+  await Promise.all(
+    ['NOTICE', 'f2c-NOTICE', 'GUIDELINES', 'COPYING', 'full/NOTICES'].map((file) =>
+      read('simulation/wasm/' + file),
+    ),
+  )
+)
+  .join('\n')
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
 const page = (await read('src/index.html'))
   .replace('/* style */', () => asset('.css'))
   .replace('/* game */', () => asset('.js'))
   .replace('<!-- licenses -->', () => '<!--\n' + licenses.join('\n') + '\n-->')
+  .replace('<!-- wasm-notices -->', () => wasmNotices)
 await mkdir('output', { recursive: true })
 await writeFile('output/ParticleCrusher.html', page)
+if (process.argv.includes('--wasm')) {
+  await writeFile(
+    'output/ParticleCrusher-Herwig7.html',
+    page.replace('<html lang="en">', '<html lang="en" data-higgs-pairs>'),
+  )
+}
 if (process.argv.includes('--pages')) {
   await mkdir('docs', { recursive: true })
   await writeFile('docs/index.html', page)

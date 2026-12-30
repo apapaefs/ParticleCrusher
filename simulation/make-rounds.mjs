@@ -1,115 +1,27 @@
-// Run with Node 22.18+ from the project root after compiling simulation/cluster.cc.
+// Run with Node 22.18+ after compiling simulation/cluster.cc into tmp/cluster.
 import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { execFileSync } from 'node:child_process'
 import { readHepMC } from '../src/hepmc.ts'
-import { charge } from '../src/physics.ts'
-import { reconstruct, pt, pairMass } from '../src/game.ts'
+import { pairMass } from '../src/game.ts'
+import { analyze } from './analyze-round.mjs'
 
-const eta = (p) => Math.asinh(p.pz / pt(p))
-function distance(a, b) {
-  const phi = Math.atan2(a.py * b.px - a.px * b.py, a.px * b.px + a.py * b.py)
-  return Math.hypot(eta(a) - eta(b), phi)
-}
-function closest(items, axis) {
-  let limit = 0.4,
-    match
-  for (const item of items) {
-    const d = distance(item, axis)
-    if (d < limit) {
-      match = item
-      limit = d
-    }
-  }
-  return match
-}
-function analyze(event, channel) {
-  const children = new Map()
-  for (const p of event.particles) {
-    if (!children.has(p.vertex)) children.set(p.vertex, [])
-    children.get(p.vertex).push(p)
-  }
-  const decays = (p) => children.get(p.endVertex) ?? []
-  // Check connectivity as well as direction. A hadronisation vertex can
-  // have several parents, so ancestry alone does not determine the pair.
-  function descendants(p) {
-    const reached = new Set(decays(p))
-    for (const child of reached) for (const next of decays(child)) reached.add(next)
-    return reached
-  }
-  const bottoms = (p) => decays(p).filter((c) => Math.abs(c.pid) === 5)
-  const higgs = event.particles.filter((p) => p.pid === 25 && bottoms(p).length === 2)
-  if (higgs.length !== (channel === 'ggh' ? 1 : 2)) return
-  // Only terminal open-bottom hadrons, skipping the earlier copies in the shower/decay chain.
-  const hasB = (p) => {
-    const code = Math.abs(p.pid) % 10000
-    return (code >= 500 && code < 550) || (code >= 5000 && code < 6000)
-  }
-  const hadrons = event.particles.filter((p) => hasB(p) && pt(p) > 5 && !decays(p).some(hasB))
-  const visible = event.particles.filter(
-    (p) =>
-      p.status === 1 &&
-      !p.endVertex &&
-      p.e > 0 &&
-      charge(p.pid) !== undefined &&
-      ![12, 14, 16, 18].includes(Math.abs(p.pid)) &&
-      pt(p) > 0,
-  )
-  const input = [visible.length, ...visible.map((p) => [p.id, p.px, p.py, p.pz, p.e].join(' '))].join('\n')
-  const rows = execFileSync('tmp/cluster', [], { input, encoding: 'utf8' }).split('#')[0].trim()
-  if (!rows) return
-  const jets = reconstruct(
-    event,
-    rows
-      .split('\n')
-      .slice(0, 6)
-      .map((line) => ({ ids: line.trim().split(/\s+/).map(Number) })),
-  )
-  const used = new Set()
-  const masses = []
-  for (const parent of higgs) {
-    const matches = []
-    for (const b of bottoms(parent)) {
-      const shower = descendants(b)
-      const hadron = closest(
-        hadrons.filter((h) => shower.has(h)),
-        b,
-      )
-      if (!hadron || used.has(hadron)) return
-      used.add(hadron)
-      const jet = closest(jets, hadron)
-      if (!jet || jet.higgs || distance(jet, b) >= 0.4) return
-      const products = descendants(hadron)
-      if (![...products].some((p) => jet.ids.includes(p.id))) return
-      jet.higgs = parent.id
-      matches.push(jet)
-    }
-    masses.push(pairMass(...matches))
-  }
-  console.log(
-    channel,
-    event.number,
-    masses.map((m) => m.toFixed(1)).join('/'),
-    jets.map((j) => (j.higgs ? '*' : '') + Math.round(j.pt) + '(' + j.displaced + ')').join(' '),
-    'eta',
-    jets.map((j) => eta(j).toFixed(1)).join(' '),
-  )
-  return {
-    channel,
-    number: event.number,
-    jets: jets
-      .sort((a, b) => Math.atan2(a.py, a.px) - Math.atan2(b.py, b.px))
-      .map(({ ids, higgs }) => ({ ids, higgs })),
-  }
-}
-
+const clusterPath = resolve(import.meta.dirname, '../tmp/cluster')
 const result = []
 for (const channel of ['ggh', 'gghh']) {
-  const events = [
-    ...readHepMC(gunzipSync(readFileSync('simulation/higgs/' + channel + '.hepmc.gz')).toString()),
-  ]
-  for (const event of events) {
-    const round = analyze(event, channel)
+  const file = new URL('./higgs/' + channel + '.hepmc.gz', import.meta.url)
+  for (const event of readHepMC(gunzipSync(readFileSync(file)).toString())) {
+    const round = analyze(event, channel, clusterPath, (higgs, jets) => {
+      const masses = higgs.map((p) => pairMass(...jets.filter((j) => j.higgs === p.id)))
+      console.log(
+        channel,
+        event.number,
+        masses.map((m) => m.toFixed(1)).join('/'),
+        jets.map((j) => (j.higgs ? '*' : '') + Math.round(j.pt) + '(' + j.displaced + ')').join(' '),
+        'eta',
+        jets.map((j) => Math.asinh(j.pz / j.pt).toFixed(1)).join(' '),
+      )
+    })
     if (round) result.push(round)
   }
 }
@@ -123,4 +35,4 @@ const selected = Object.entries(order).flatMap(([channel, numbers]) =>
     return round
   }),
 )
-writeFileSync('simulation/rounds.json', JSON.stringify(selected, null, 2) + '\n')
+writeFileSync(new URL('./rounds.json', import.meta.url), JSON.stringify(selected, null, 2) + '\n')

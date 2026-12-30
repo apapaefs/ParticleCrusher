@@ -52,6 +52,19 @@
       <symbol id="layers" viewBox="0 0 18 18">
         <path d="M9 1 1 5l8 4 8-4zM1 8l8 4 8-4v2l-8 4-8-4zm0 4 8 4 8-4v2l-8 4-8-4z" />
       </symbol>
+      <symbol id="coneIcon" viewBox="0 0 18 18">
+        <path d="M2 16 6 3l9 9Z" fill-opacity=".4" />
+        <path
+          d="M6 3 2 16l13-4M6 3c2-3 12 7 9 9S4 5 6 3Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="sliders" viewBox="0 0 16 16">
+        <path d="M1 3h3V1h3v2h8v2H7v2H4V5H1zm0 8h8V9h3v2h3v2h-3v2H9v-2H1z" />
+      </symbol>
       <symbol id="orbit" viewBox="0 0 18 18">
         <path
           d="M3 5h3v2H3v4h2v2H2v-2H1V7h2zm4 0h3v2H7zm5-2h2v2h2v2h1v4h-2v2h-3v-2h3V7h-3v2h-2V7h1V5h1zM6 9h2v2h3v2H8v2H6v-2H4v-2h2z"
@@ -66,6 +79,26 @@
       <symbol id="magnet" viewBox="0 0 24 24">
         <path d="M2 3h6v4H2zm14 0h6v4h-6zM2 9h6v6h2v2h4v-2h2V9h6v7h-2v3h-3v2H7v-2H4v-3H2z" />
       </symbol>
+      <symbol id="scout" viewBox="0 0 24 24">
+        <path fill="#4a7197" d="M11 3h2v5H11zM4 13H1v5h3v2h16v-2h3v-5h-3V8H4z" />
+        <path fill="#ffae5d" d="M10 1h4v4h-4zM0 13h3v5H0zm21 0h3v5h-3z" />
+        <path fill="#c6e7ff" d="M5 7h14v2h2v10h-2v2H5v-2H3V9h2z" />
+        <path fill="#102741" d="M6 10h12v1h1v7H5v-7h1z" />
+        <path fill="#68f0cb" d="M8 12h2v4H8zm6 0h2v4h-2z" />
+        <path fill="#fff" d="M5 7h14v1H5z" />
+      </symbol>
+      <symbol id="route" viewBox="0 0 20 20">
+        <path
+          fill-rule="evenodd"
+          d="M1 3h5V1h2v2h4V1h7v16h-5v2h-2v-2H8v2H1zm2 2v12h3V5zm5 0v10h4V5zm6-2v12h3V3z"
+        />
+      </symbol>
+      <symbol id="cup" viewBox="0 0 24 24">
+        <path fill="#ea752f" d="M3 3h18v2h2v5h-2v2h-4v2h-2v2h-2v3h4v3H7v-3h4v-3H9v-2H7v-2H3v-2H1V5h2z" />
+        <path fill="#ffd867" d="M5 2h14v2h4v5h-2v2h-4v2h-2v2H9v-2H7v-2H3V9H1V4h4zm3 16h8v2H8z" />
+        <path fill="#101d32" d="M3 6h2v3H3zm16 0h2v3h-2z" />
+        <path fill="#fff6bb" d="M7 3h2v7H7zm2 7h2v2H9z" />
+      </symbol>
     </svg>
     <main>
       <header>
@@ -73,9 +106,16 @@
           <svg aria-hidden="true"><use href="#burst" /></svg><span>PARTICLE <b>CRUSHER</b></span>
         </h1>
         <select id="channel" aria-label="Game or event source">
-          <optgroup label="Herwig 7 · Play">
+          <option value="campaign">Collider Run</option>
+          <optgroup label="Herwig 7 · Practice">
             <option value="ggh">Higgs hunt</option>
             <option value="gghh">Higgs pairs</option>
+          </optgroup>
+          <optgroup label="Generate · Browser">
+            <option value="wasm">Herwig 7 Lite</option>
+          </optgroup>
+          <optgroup label="Local generator">
+            <option value="live">Live Herwig</option>
           </optgroup>
           <optgroup label="Explore">
             <option value="instanton">QCD instanton</option>
@@ -99,14 +139,42 @@
           <button id="help" class="square" title="How to play" aria-label="How to play">?</button>
         </nav>
       </header>
+      <section id="liveBar" aria-label="Generator controls" hidden>
+        <label for="liveProcess">PROCESS</label>
+        <select id="liveProcess" aria-label="Herwig process">
+          <optgroup label="Play">
+            <option value="ggh">Higgs hunt · gg → H</option>
+            <option value="gghh">Higgs pairs · gg → HH</option>
+          </optgroup>
+          <optgroup id="nativeProcesses" label="Explore">
+            <option value="dijet">QCD dijets</option>
+            <option value="ttbar">Top pair · tt̄</option>
+            <option value="instanton">QCD instanton</option>
+          </optgroup>
+        </select>
+        <button id="wasmInfo" hidden title="About this reduced WebAssembly model">WASM · model info</button>
+        <output id="liveStatus" aria-live="polite"></output>
+        <span id="liveSeed" title="Herwig random seed for this batch"></span>
+        <button id="saveEvent" disabled title="Download the current event with its complete history">
+          <svg aria-hidden="true" viewBox="0 0 16 16">
+            <path d="M7 1h2v7h2V6h2v2h-2v2H9v2H7v-2H5V8H3V6h2v2h2zM1 10h2v3h10v-3h2v5H1z" /></svg
+          >Save HepMC
+        </button>
+      </section>
       <section class="console" aria-label="Collision display">
+        <div id="gate" hidden>
+          <svg aria-hidden="true"><use href="#burst" /></svg>
+          <h2 id="gateTitle"></h2>
+          <p id="gateMessage" role="status"></p>
+          <button id="retry" hidden>Retry</button>
+        </div>
         <div class="workspace">
           <section class="view">
             <div
               id="screen"
               aria-label="Particle trajectories in the detector. Drag to rotate and tap a track for details."
             ></div>
-            <div id="targets" aria-label="Jet directions"></div>
+            <div id="targets" aria-label="Collision targets"></div>
             <div class="top hud">
               <div class="event">
                 <div id="source"><span></span><i id="mode"></i></div>
@@ -118,6 +186,9 @@
                   <button id="angle" aria-pressed="true" title="Reset 3D view">3D</button>
                   <button id="end" aria-pressed="false" title="Look along the beam axis">End-on</button>
                 </div>
+                <button id="cones" aria-pressed="false" aria-label="Jet cones" title="Show jet cones">
+                  <svg aria-hidden="true"><use href="#coneIcon" /></svg><span>Cones</span>
+                </button>
                 <button
                   id="geometry"
                   aria-pressed="true"
@@ -137,16 +208,43 @@
             </div>
             <div id="notice" role="status" hidden></div>
             <div class="bottom hud">
-              <div class="legend" aria-label="Filter by electric charge">
-                <button data-q="1" aria-pressed="true" title="Show or hide positive tracks">
-                  <i></i>Positive
-                </button>
-                <button data-q="-1" aria-pressed="true" title="Show or hide negative tracks">
-                  <i></i>Negative
-                </button>
-                <button data-q="0" aria-pressed="true" title="Show or hide neutral paths">
-                  <i></i>Neutral
-                </button>
+              <div class="filterBar">
+                <div class="filters">
+                  <button
+                    id="filters"
+                    aria-expanded="false"
+                    aria-controls="filterPanel"
+                    title="Choose visible particles and jets"
+                  >
+                    <svg aria-hidden="true"><use href="#sliders" /></svg>Filters
+                  </button>
+                  <div id="filterPanel" role="group" aria-label="Visible layers" hidden>
+                    <div class="filterTitle">Show in detector<button id="showAll">Show all</button></div>
+                    <div>
+                      <button id="showCharged" aria-pressed="true">Charged</button>
+                      <button id="onlyCharged" aria-label="Only charged particles">Only</button>
+                    </div>
+                    <div>
+                      <button id="showNeutral" aria-pressed="true">Neutral</button>
+                      <button id="onlyNeutral" aria-label="Only neutral particles">Only</button>
+                    </div>
+                    <div id="jetLayer">
+                      <button id="showJets" aria-pressed="true">Jets</button>
+                      <button id="onlyJets" aria-label="Only jets">Only</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="legend" aria-label="Filter by electric charge">
+                  <button data-q="1" aria-pressed="true" title="Show or hide positive tracks">
+                    <i></i>Positive
+                  </button>
+                  <button data-q="-1" aria-pressed="true" title="Show or hide negative tracks">
+                    <i></i>Negative
+                  </button>
+                  <button data-q="0" aria-pressed="true" title="Show or hide neutral paths">
+                    <i></i>Neutral
+                  </button>
+                </div>
               </div>
               <div class="hint">
                 <svg><use href="#orbit" /></svg>Drag to rotate
@@ -158,8 +256,24 @@
               <span id="round"></span>
               <strong id="score"></strong>
             </div>
+            <div id="routeMeter" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <h2 id="goal"></h2>
+            <div id="coach" hidden>
+              <button id="explain" title="Open the illustrated lesson">
+                <svg aria-hidden="true"><use href="#scout" /></svg>
+                <span id="lesson"></span><span class="question">?</span></button
+              ><button id="hint"></button>
+            </div>
             <p id="clue" class="clue">Look for displaced tracks and a pair mass near 125 GeV/c².</p>
+            <button id="vertexFilter" hidden aria-pressed="false">Vertex filter</button>
+            <button
+              id="scan"
+              hidden
+              aria-pressed="false"
+              title="Calculate the mass of each possible pairing with your first choice"
+            >
+              Mass scan
+            </button>
             <div class="jetHead">
               <span>Jet</span><span>pT (GeV/c)</span
               ><span title="Charged constituents with pT ≥ 0.5 GeV/c and |d₀| > 0.1 mm">Displaced</span>
@@ -227,7 +341,7 @@
         <div class="metric total" title="Sum of the energies of all status-1 particles in the event">
           <svg><use href="#bolt" /></svg>
           <div>
-            <div class="label">TOTAL ENERGY</div>
+            <div class="label" id="energyLabel">TOTAL ENERGY</div>
             <output id="energy"></output> <span>GeV</span>
           </div>
         </div>
@@ -243,7 +357,7 @@
           </div>
         </div>
         <button id="collide">
-          <svg><use href="#burst" /></svg><span id="action">COLLIDE</span>
+          <svg><use id="actionIcon" href="#burst" /></svg><span id="action">COLLIDE</span>
         </button>
       </section>
       <footer>
@@ -251,6 +365,99 @@
         <button id="return" hidden>Back to generator</button>
       </footer>
     </main>
+    <dialog id="lessonGuide" class="runDialog" aria-labelledby="lessonTitle">
+      <form method="dialog"><button class="square" aria-label="Close lesson">×</button></form>
+      <h2 id="lessonTitle"></h2>
+      <canvas id="diagram" role="img" width="210" height="66"></canvas>
+      <p id="lessonIdea"></p>
+      <p id="lessonMove"></p>
+      <p id="units">
+        <b>Kick</b> measures sideways momentum across the beam. The bigger the number, the stronger the kick.
+        GeV/c measures momentum and GeV/c² measures mass.
+      </p>
+      <form method="dialog" class="mapButtons"><button>Back to the game</button></form>
+    </dialog>
+    <dialog id="map" class="runDialog" aria-labelledby="mapTitle">
+      <form method="dialog"><button class="square" aria-label="Close map">×</button></form>
+      <h2 id="mapTitle"></h2>
+      <div id="tally">
+        <svg aria-hidden="true"><use href="#cup" /></svg><span id="totalScore"></span><span id="best"></span>
+      </div>
+      <ol id="itinerary"></ol>
+      <div id="gear"><span id="gearFilter"></span><span id="gearScan"></span></div>
+      <p id="mapInfo"></p>
+      <div class="mapButtons">
+        <button id="restartRun">Restart run</button>
+        <button id="resumeRun">Resume</button>
+      </div>
+    </dialog>
+    <dialog id="beamRoom" class="runDialog" aria-labelledby="beamTitle">
+      <form method="dialog"><button class="square" aria-label="Back to the collision">×</button></form>
+      <div id="beamBadge">BEAM CONTROL</div>
+      <h2 id="beamTitle"></h2>
+      <p id="beamPrompt"></p>
+      <div id="beamPicks">
+        <div class="beam" role="group" aria-label="Left beam">
+          <div class="partons">
+            <button data-part="g" aria-pressed="false">Gluon</button>
+            <button data-part="q" aria-pressed="false">Quark</button>
+          </div>
+          <div>Proton</div>
+        </div>
+        <svg aria-hidden="true"><use href="#burst" /></svg>
+        <div class="beam" role="group" aria-label="Right beam">
+          <div class="partons">
+            <button data-part="g" aria-pressed="false">Gluon</button>
+            <button data-part="q" aria-pressed="false">Antiquark</button>
+          </div>
+          <div id="beamRight">Proton</div>
+        </div>
+      </div>
+      <div id="powerPicks">
+        <button data-power="low" aria-pressed="false"><span>63 GeV</span>10 × 100 GeV</button>
+        <button data-power="high" aria-pressed="false"><span>141 GeV</span>18 × 275 GeV</button>
+      </div>
+      <p id="beamPreview" aria-live="polite"></p>
+      <div class="mapButtons">
+        <button id="useArchive" hidden>Use saved event</button>
+        <button id="launch" disabled>Collide</button>
+      </div>
+    </dialog>
+    <dialog id="wasmGuide" aria-labelledby="wasmTitle">
+      <form method="dialog"><button class="square" aria-label="Close">×</button></form>
+      <h2 id="wasmTitle">Herwig 7 Lite</h2>
+      <p>
+        Your device generates fresh events in the background, even offline. In each Higgs decay,
+        <b>Herwig 7.3.0</b> simulates how quarks radiate gluons, then form clusters that turn into hadrons.
+        These sprays of particles make the jets you tag.
+      </p>
+      <p>
+        <b>Higgs pairs</b> uses the Contrib/HiggsPair box and triangle amplitudes with top and bottom loops
+        and κλ = 1. Each Higgs decays independently to bb̄. <b>Higgs hunt</b> selects a single Higgs with an
+        extra jet from radiation. Energy outside the two b jets can lower their pair mass.
+      </p>
+      <p>
+        Gluons are sampled for 13.6 TeV pp collisions using CT14lo. The event starts at the incoming gluons,
+        so the energy display covers only the hard collision. The angular-ordered final-state QCD shower and
+        cluster hadronisation run in WebAssembly. Hadron masses are fixed and subsequent decays use a limited
+        set of phase-space channels. Initial-state radiation, beam remnants, multiple parton interactions and
+        Matchbox are off. Live Herwig offers the full local simulation.
+      </p>
+      <details>
+        <summary>Credits and source notices</summary>
+        <pre><!-- wasm-notices --></pre>
+      </details>
+    </dialog>
+    <dialog id="localGuide" aria-labelledby="localTitle">
+      <form method="dialog"><button class="square" aria-label="Close">×</button></form>
+      <h2 id="localTitle">Live Herwig</h2>
+      <p>Generate new events on a computer with Herwig 7 and FastJet installed.</p>
+      <p>
+        Run <b>npm run live</b> in the Particle Crusher project folder, then open
+        <a href="http://127.0.0.1:7827/#live" target="_blank" rel="noopener noreferrer">Live Herwig</a>.
+      </p>
+      <p>For fresh Higgs events without an installation, choose <b>Herwig 7 Lite</b> in the source menu.</p>
+    </dialog>
     <dialog id="guide">
       <form method="dialog"><button class="square" aria-label="Close guide">×</button></form>
       <h2>Particle Crusher</h2>
@@ -259,6 +466,27 @@
           >Project on GitHub</a
         >
         · <a href="" download="ParticleCrusher.html">Download game</a>
+      </p>
+      <p>
+        <b>Collider Run</b> starts with a hands-on tutorial. Letters mark particle sprays or individual
+        particles. Tap the letters, then tag your answer. Use <b>Hint</b> if you get stuck. Clear six levels
+        to finish the run. Tap the robot for an illustrated lesson. Open <b>Run map</b> for your progress or
+        to replay the tutorial.
+      </p>
+      <p>
+        Find the Higgs to earn a vertex filter. In the photon level it hides a second simulated collision,
+        called pile-up. Pick gluons or a quark and antiquark to choose your next collider. Unlock the
+        Electron-Ion Collider to try different beam energies, then finish the instanton bonus.
+      </p>
+      <p>
+        At <b>200 points</b> you unlock the mass scan for the two beam challenges. Switch it on, then select
+        one letter. Each other row shows the mass it would make with your choice. The scan uses measurements,
+        so you still earn the bonus for playing without hints.
+      </p>
+      <p>
+        The detector is the cylinder in the middle. Lines show where particles fly. A jet is a group flying
+        together. Offset tracks suggest that a particle travelled a short way before breaking up. Pair mass is
+        a number calculated from two objects to help identify where they came from.
       </p>
       <p>
         <b>Higgs hunt</b> uses Herwig 7 gluon-fusion events with Higgs decays to b quarks. Tap two lettered
@@ -272,11 +500,19 @@
       </p>
       <p>
         <b>Min pT</b> filters paths and hits. Amber cells light up at the first contact with the barrel or an
-        endcap. The challenge always uses the same FastJet candidates and clues, independent of display
-        filters.
+        endcap. The challenge always uses the same jet candidates and clues, independent of display filters.
       </p>
       <p>
         Select <b>QCD instanton</b> to explore two model events, or <b>Toy pp</b> for unlimited collisions.
+      </p>
+      <p>
+        <b>Herwig 7 Lite</b> generates new single-Higgs or Higgs-pair events in your browser using
+        WebAssembly. Open <b>model info</b> for the physics assumptions and credits.
+      </p>
+      <p>
+        <b>Live Herwig</b> runs locally with <b>npm run live</b>. Play fresh Higgs rounds or explore dijets,
+        top pairs and QCD instantons. New collisions queue in the background. Use <b>Save HepMC</b> to keep
+        the current event. The seed and event number identify it within a process.
       </p>
       <p>
         <b>Collide</b> generates a new toy proton–proton event. The animation slows 40 ns of flight to 5
@@ -285,7 +521,10 @@
       </p>
       <p>
         <b>Drag</b> to rotate the detector. Switch to <b>End-on</b> to see curvature in the transverse plane.
-        Tap the layers icon to hide the apparatus. Use the charge legend to filter trajectories.
+        Tap the layers icon to hide the apparatus. Tap a colour in the legend to switch one charge on or off.
+        In <b>Filters</b>, choose <b>Only</b> beside Charged, Neutral or Jets to see one group.
+        <b>Show all</b> brings them back. The cone icon draws a small cone along each jet. Its width is a
+        visual guide. Your score uses the same particles in every view.
       </p>
       <p>
         <b>Inspect</b> (I) freezes the collision. Tap a track or step through the list to see particle data.

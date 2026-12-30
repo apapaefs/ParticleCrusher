@@ -1,4 +1,4 @@
-// Small FastJet bridge for preparing offline games. Each input group starts
+// FastJet bridge for live and preselected games. Each input group starts
 // with its particle count, followed by id px py pz E for each visible particle.
 #include <fastjet/ClusterSequence.hh>
 #include <cmath>

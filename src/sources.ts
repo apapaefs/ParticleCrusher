@@ -2,7 +2,7 @@ import { readHepMC } from './hepmc.ts'
 import type { EventRecord } from './model.ts'
 import { makeEvent } from './physics.ts'
 
-/** One event per request. A later generator service can supply this same interface. */
+/** File, embedded sample and toy sources yield one event per request. */
 export type EventSource = AsyncGenerator<EventRecord, void>
 
 export async function* toySource(seed = 1): EventSource {

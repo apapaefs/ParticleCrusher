@@ -1,0 +1,28 @@
+Particle Crusher • Herwig 7 browser prototype
+Modified for WebAssembly, December 2026
+
+Selected components from Herwig 7.3.0
+Copyright (C) 2002–2019 The Herwig Collaboration
+Contrib/HiggsPair, Copyright (C) 2009–2019 The Herwig Collaboration
+QTilde kinematics, Copyright (C) 2018–2019 The Herwig Collaboration
+ThePEG 2.3.0, Copyright (C) 1999–2019 Leif Lonnblad
+
+Particle Crusher combines a dedicated hard sampler, CT14lo luminosity
+tables and Herwig's angular-ordered QCD final-state shower and cluster
+hadronisation. A fixed scalar decay configuration uses a restricted
+set of phase-space hadron decays. The browser build omits unused
+plugins, dynamic loading, BSM setup, matching and external processes.
+
+The static shower module also uses parts of the GNU Scientific Library
+2.8 (GPL v3 or later). See COPYING and the bundled runtime notices.
+Compiled with Emscripten 4.0.23, libc++, libc++abi and musl.
+
+Source and rebuild notes in the project under simulation/wasm.
+The upstream Herwig and ThePEG distributions include the GPL v3
+and the MCnet guidelines below. MEHiggsPair.cc refers to version 2,
+while MEHiggsPair.h and the distribution use version 3.
+
+Herwig 7.3 release note, arXiv:2312.05175
+CT14lo member 0, S. Dulat et al., arXiv:1506.07443
+Scalar integrals from Contrib/HiggsPair/scalint.f, translated with
+Netlib f2c. Includes numerical routines from libf2c.

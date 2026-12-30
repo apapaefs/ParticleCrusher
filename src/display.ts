@@ -36,6 +36,7 @@ export class EventDisplay extends Scene {
   private moved = true
   private paths = new Map<number, Point[]>()
   tick: (delta: number) => void = () => {}
+  underlay: (p: Pixels) => void = () => {}
   overlay: (p: Pixels) => void = () => {}
   onCells: (n: number) => void = () => {}
   frame!: Frame
@@ -106,7 +107,7 @@ export class EventDisplay extends Scene {
     this.moved = this.redraw = false
     const p = this.layer
     p.ctx.drawImage(this.chamber.ctx.canvas, 0, 0)
-    const { tracks, time, selected, hidden } = this.frame
+    const { tracks, time, hidden } = this.frame
     const { project } = this.camera3D
     this.paths.clear()
     const center = project(0, 0, 0)
@@ -125,12 +126,15 @@ export class EventDisplay extends Scene {
     }
     const cells = firedCells(tracks, time, hidden)
     this.onCells(cells.length)
-    const selectedTrack = tracks.find((t) => t.particle.id === selected)
+    const selectedTrack = tracks.find((t) => t.particle.id === this.frame.selected)
+    const selected =
+      selectedTrack && hidden.has(charge(selectedTrack.particle.pid)!) ? undefined : this.frame.selected
     if (this.camera3D.showDetector) {
       const shown =
         selected === undefined ? cells : selectedTrack ? firedCells([selectedTrack], time, hidden) : []
       drawCells(p, this.camera3D, shown, time)
     }
+    this.underlay(p)
     const sparse = tracks.length < 320
     const draw = (track: Track) => {
       const { particle, points } = track,

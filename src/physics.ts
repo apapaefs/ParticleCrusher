@@ -113,8 +113,8 @@ export type Track = {
   points: { x: number; y: number; z: number; t: number }[]
 }
 const C = 0.299792458 // m/ns, also the conversion factor in pT[GeV/c] = C |q| B[T] R[m]
-const radius = 4
-const halfLength = 7
+export const radius = 4
+export const halfLength = 7
 const endTime = 40
 
 // Parameter u = c * flight time / E. The projected orbit rotates clockwise

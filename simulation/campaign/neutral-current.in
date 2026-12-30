@@ -1,0 +1,14 @@
+# Neutral-current DIS, e- along +z. Use CT14lo for the proton.
+read snippets/EPCollider.in
+set /Herwig/Shower/ShowerHandler:PDFB /Herwig/Partons/ShowerLOPDF
+set /Herwig/Partons/EPExtractor:SecondPDF /Herwig/Partons/HardLOPDF
+# Use the LO shower without the optional DIS Compton correction.
+set /Herwig/Shower/ShowerHandler:HardEmission None
+set /Herwig/Cuts/NeutralCurrentCut:MinQ2 50
+set /Herwig/Cuts/NeutralCurrentCut:MaxQ2 100
+set /Herwig/Cuts/NeutralCurrentCut:MinW2 100
+cd /Herwig/MatrixElements
+insert SubProcess:MatrixElements[0] MEDISNC
+
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:Format GenEventHepMC3

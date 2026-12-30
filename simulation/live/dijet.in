@@ -1,0 +1,17 @@
+# Inclusive light-parton QCD scattering at 13.6 TeV
+read snippets/PPCollider.in
+set /Herwig/Generators/EventGenerator:EventHandler:LuminosityFunction:Energy 13600
+cd /Herwig/MatrixElements
+insert SubProcess:MatrixElements[0] MEQCD2to2
+set MEQCD2to2:Process All
+set MEQCD2to2:MaximumFlavour 5
+
+# These cuts apply to the two outgoing hard partons before showering.
+set /Herwig/Cuts/JetKtCut:MinKT 50*GeV
+set /Herwig/Cuts/JetKtCut:MinEta -2.5
+set /Herwig/Cuts/JetKtCut:MaxEta 2.5
+
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:Format GenEventHepMC3
+set /Herwig/Analysis/HepMC:Filename dijet.hepmc
+saverun dijet /Herwig/Generators/EventGenerator

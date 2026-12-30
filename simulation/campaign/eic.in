@@ -1,0 +1,5 @@
+read neutral-current.in
+set /Herwig/EventHandlers/Luminosity:BeamEMaxA 18*GeV
+set /Herwig/EventHandlers/Luminosity:BeamEMaxB 275*GeV
+set /Herwig/Analysis/HepMC:Filename eic.hepmc
+saverun eic /Herwig/Generators/EventGenerator

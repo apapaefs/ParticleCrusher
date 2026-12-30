@@ -1,0 +1,10 @@
+# A second pp collision modelled with the built-in minimum-bias process.
+read snippets/PPCollider.in
+set /Herwig/EventHandlers/Luminosity:Energy 13600
+set /Herwig/Shower/ShowerHandler:IntrinsicPtGaussian 2.2*GeV
+read snippets/MB.in
+
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:Format GenEventHepMC3
+set /Herwig/Analysis/HepMC:Filename pileup.hepmc
+saverun pileup /Herwig/Generators/EventGenerator
