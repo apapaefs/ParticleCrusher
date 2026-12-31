@@ -187,7 +187,7 @@ npm ci
 npm run ios:sim
 ```
 
-The script selects a booted iPhone or one on the newest installed runtime. Set `IOS_SIMULATOR_UDID` to choose a particular phone. Use `npm run ios:open` to open the project in Xcode. After changing game assets, run `npm run ios:sync` before rebuilding from Xcode.
+The script selects a booted iPhone or an iPhone Pro on the newest available runtime that supports one. Set `IOS_SIMULATOR_UDID` to choose a particular phone. Use `npm run ios:open` to open the project in Xcode. After changing game assets, run `npm run ios:sync` before rebuilding from Xcode.
 
 - `npm run test:ios` builds the app and tests the tutorial, settings and landscape inspection on an iPhone simulator. Find the test report and screenshots under `tmp/ios-results/`.
 - `npx playwright install webkit` followed by `npm run test:ios-web` checks the offline web bundle in WebKit, including both Higgs processes.

@@ -28,12 +28,12 @@ const phones = Object.entries(devices)
   .flatMap(([runtime, items]) =>
     items.filter((device) => device.name.startsWith('iPhone')).map((device) => ({ ...device, runtime })),
   )
-// Prefer a regular phone on a fresh runner. Device lists may start with a
-// foldable, which has a different layout and startup sequence.
+// Xcode lists the Duo under a device-specific runtime (e.g. iOS-27-2-iPhone19-4).
+// Prefer the newest runtime with a standard Pro when nothing is running.
 const phone = env.IOS_SIMULATOR_UDID
   ? phones.find((device) => device.udid === env.IOS_SIMULATOR_UDID)
   : (phones.find((device) => device.state === 'Booted') ??
-    phones.find((device) => device.runtime === phones[0].runtime && /^iPhone \d+ Pro$/.test(device.name)) ??
+    phones.find((device) => /^iPhone \d+ Pro$/.test(device.name)) ??
     phones[0])
 if (!phone)
   throw Error(
