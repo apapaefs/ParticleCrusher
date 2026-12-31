@@ -24,6 +24,10 @@ final class ParticleCrusherTests: XCTestCase {
             add(attachment)
         }
 
+        func selected(_ element: XCUIElement) -> Bool {
+            element.isSelected || element.label.contains("✓") || (element.value as? String) == "1"
+        }
+
         // The level counter is populated by the campaign after loading an event.
         let level = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH[c] 'LEVEL ' OR label BEGINSWITH[c] 'FCC ' OR label BEGINSWITH[c] 'MIX ·'"))
@@ -32,9 +36,10 @@ final class ParticleCrusherTests: XCTestCase {
         let originalLevel = level.label
         capture("Campaign")
         control("openSettings", "Settings").tap()
-        let pixel = control("pixelMode", "Pixel art")
-        let startedInPixel = pixel.isSelected || pixel.label.contains("✓") || (pixel.value as? String) == "1"
-        control("smoothMode", "Smooth").tap()
+        let startedInPixel = selected(control("pixelMode", "Pixel art"))
+        let smooth = control("smoothMode", "Smooth")
+        smooth.tap()
+        XCTAssertTrue(selected(smooth), "Smooth graphics did not become active")
         capture("Smooth graphics")
         control("resetGame", "Reset game").tap()
         let cancel = control("cancelReset", "Cancel")
@@ -47,7 +52,7 @@ final class ParticleCrusherTests: XCTestCase {
         capture("Campaign after cancelling reset")
 
         let device = XCUIDevice.shared
-        let originalOrientation = device.orientation
+        let originalOrientation = device.orientation == .unknown ? .portrait : device.orientation
         defer { device.orientation = originalOrientation }
         device.orientation = .landscapeLeft
         control("inspect", "Inspect particles").tap()
@@ -57,9 +62,8 @@ final class ParticleCrusherTests: XCTestCase {
         capture("Inspect in landscape")
         zoomOut.tap()
         control("dismiss", "Exit inspection").tap()
-        device.orientation = originalOrientation
-
         if startedInPixel {
+            device.orientation = originalOrientation
             control("openSettings", "Settings").tap()
             control("pixelMode", "Pixel art").tap()
             control("closeSettings", "Close settings").tap()

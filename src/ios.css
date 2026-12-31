@@ -43,6 +43,14 @@ html[data-ios] body:has(dialog[open]) {
     margin-bottom: 10px;
     row-gap: 8px;
   }
+  /* The status area can sit beside the game. Size the title within its
+     actual grid column, allowing one em for the detector icon and its gap. */
+  html[data-ios] header h1 {
+    container-type: inline-size;
+  }
+  html[data-ios] header h1 span {
+    font-size: min(1em, (100cqw - 1em - 8px) / 6.8);
+  }
   html[data-ios] body.hunting:not(.inspecting) .view {
     height: clamp(238px, var(--game-height) - 526px, 360px);
   }

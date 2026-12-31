@@ -54,11 +54,17 @@ try {
     assert.ok(canvas.width > 200 && canvas.height > 150)
     assert.ok(canvas.x >= insets.left && canvas.x + canvas.width <= width - insets.right + 1)
     assert.ok(canvas.y >= insets.top && canvas.y + canvas.height <= height - insets.bottom + 1)
+    const title = await page.locator('header h1 span').boundingBox()
+    const controls = await page.locator('header nav').boundingBox()
+    if (title) assert.ok(title.x + title.width <= controls.x - 3, 'Title overlaps the Inspect control')
   }
   await page.goto(pathToFileURL('tmp/ios-web/index.html').href)
   await page.getByText('LEVEL 1 / 18', { exact: true }).waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await page.locator('#channel option[value=live]').count(), 0)
+  // On the Duo, the status area beside the game consumes part of the viewport.
+  const duo = { left: 0, right: 84, top: 0, bottom: 34 }
+  await checkView(466, 678, duo)
   await checkView(393, 852, { left: 0, right: 0, top: 59, bottom: 34 })
   await page.tap('#rewind')
   assert.equal(await page.getAttribute('#play', 'aria-label'), 'Pause')
@@ -73,6 +79,7 @@ try {
   await page.tap('#cancelReset')
   await page.tap('#closeSettings')
   assert.equal(await page.getAttribute('#screen', 'data-graphics'), 'smooth')
+  await checkView(466, 678, duo)
   await checkView(852, 393, { left: 59, right: 59, top: 0, bottom: 21 })
   await page.tap('#inspect')
   await page.tap('#plus')
