@@ -1,0 +1,74 @@
+import { strict as assert } from 'node:assert'
+import { pathToFileURL } from 'node:url'
+import { webkit } from 'playwright'
+
+// Exercise the exact offline assets in WebKit. Native UI is tested separately
+// by AppUITests on the iPhone simulator.
+const browser = await webkit.launch()
+const errors = []
+try {
+  const page = await browser.newPage({
+    viewport: { width: 393, height: 852 },
+    deviceScaleFactor: 3,
+    hasTouch: true,
+    isMobile: true,
+    offline: true,
+  })
+  page.setDefaultTimeout(8000)
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) errors.push(req.url())
+  })
+  const checkView = async (width, height, insets) => {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(async (values) => {
+      for (const [key, value] of Object.entries(values))
+        document.documentElement.style.setProperty('--safe-' + key, value + 'px')
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    }, insets)
+    const canvas = await page.locator('#screen canvas').boundingBox()
+    assert.ok(canvas.width > 200 && canvas.height > 150)
+    assert.ok(canvas.x >= insets.left && canvas.x + canvas.width <= width - insets.right + 1)
+    assert.ok(canvas.y >= insets.top && canvas.y + canvas.height <= height - insets.bottom + 1)
+  }
+  await page.goto(pathToFileURL('tmp/ios-web/index.html').href)
+  await page.getByText('LEVEL 1 / 18', { exact: true }).waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  assert.equal(await page.locator('#channel option[value=live]').count(), 0)
+  await checkView(393, 852, { left: 0, right: 0, top: 59, bottom: 34 })
+  await page.tap('#openSettings')
+  await page.tap('#smoothMode')
+  await page.tap('#resetGame')
+  await page.tap('#cancelReset')
+  await page.tap('#closeSettings')
+  assert.equal(await page.getAttribute('#screen', 'data-graphics'), 'smooth')
+  await checkView(852, 393, { left: 59, right: 59, top: 0, bottom: 21 })
+  await page.tap('#inspect')
+  await page.tap('#plus')
+  assert.equal(await page.innerText('#reset'), '1.5×')
+  await page.tap('#dismiss')
+  await page.selectOption('#channel', 'wasm')
+  for (const mode of ['ggh', 'gghh']) {
+    if (mode === 'gghh') await page.selectOption('#liveProcess', mode)
+    await page.locator('#saveEvent:enabled').waitFor({ timeout: 45000 })
+    assert.equal(await page.inputValue('#liveProcess'), mode)
+    assert.ok(Number(await page.innerText('#count')) > 0)
+    console.log('Offline WebKit generated', mode, 'with', await page.innerText('#count'), 'visible tracks.')
+  }
+  await page.setInputFiles('#file', 'examples/collisions.hepmc')
+  await page.waitForFunction(() => document.querySelector('#channel').value === 'file')
+  assert.deepEqual(errors, [])
+  console.log(
+    'iOS bundle passed WebKit checks for the tutorial, graphics, reset cancellation, Inspect and HepMC import.',
+  )
+} catch (error) {
+  console.error(errors)
+  for (const context of browser.contexts())
+    for (const p of context.pages()) {
+      console.error((await p.locator('body').innerText()).slice(0, 480))
+      await p.screenshot({ path: 'tmp/ios-webkit-error.png' })
+    }
+  throw error
+} finally {
+  await browser.close()
+}

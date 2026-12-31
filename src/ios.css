@@ -1,0 +1,354 @@
+/* Capacitor extends the background to the edge of the screen. Keep the
+   scrollable game and top-layer dialogs within the same usable rectangle. */
+html[data-ios] {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --game-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+html[data-ios] body {
+  position: fixed;
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html[data-ios] main {
+  width: min(1200px, 100% - 16px);
+  margin: auto;
+  padding-block: 8px 12px;
+}
+html[data-ios] dialog:is([open], #shop, #review, #settings) {
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  max-height: calc(var(--game-height) - 16px);
+  max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+html[data-ios] button {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+html[data-ios] body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (max-width: 560px) {
+  html[data-ios] header {
+    margin-bottom: 10px;
+    row-gap: 8px;
+  }
+  html[data-ios] body.hunting:not(.inspecting) .view {
+    height: clamp(238px, var(--game-height) - 526px, 360px);
+  }
+  html[data-ios] .inspecting .view {
+    height: clamp(280px, var(--game-height) * 0.44, 410px);
+  }
+  html[data-ios] .timebar {
+    height: 46px;
+  }
+  html[data-ios] .plain {
+    width: 32px;
+    height: 38px;
+  }
+  html[data-ios] .instruments {
+    margin-top: 9px;
+    padding-block: 8px;
+    row-gap: 8px;
+  }
+}
+
+/* The wide phone viewport includes the notch. Use a single toolbar and
+   independently scrollable side panel so the event stays within reach. */
+@media (orientation: landscape) and (max-height: 500px) {
+  html[data-ios] main {
+    --controls: min(57%, 408px);
+    --scene-height: clamp(236px, var(--game-height) - 121px, 406px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--controls);
+  }
+  html[data-ios] main > * {
+    grid-column: 1/-1;
+  }
+  html[data-ios] main .console {
+    grid-row: 3;
+  }
+  html[data-ios] main footer {
+    grid-row: 4;
+  }
+  html[data-ios] main:has(#liveBar:not([hidden])) header {
+    margin-bottom: 6px;
+  }
+  html[data-ios] #liveBar:not([hidden]) {
+    display: flex;
+    gap: 7px;
+    margin: 0 0 6px;
+    font-size: 11px;
+  }
+  html[data-ios] #liveProcess {
+    width: 194px;
+  }
+  html[data-ios] #liveBar:not([hidden]) + .console {
+    --scene-height: max(195px, var(--game-height) - 162px);
+  }
+  html[data-ios] header {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  html[data-ios] header h1 {
+    font-size: 25px;
+    gap: 4px;
+  }
+  html[data-ios] header nav {
+    order: 4;
+    gap: 5px;
+  }
+  html[data-ios] header nav button:not(#help),
+  html[data-ios] header #help {
+    padding: 0;
+    width: 36px;
+    height: 36px;
+  }
+  html[data-ios] header nav span,
+  html[data-ios] .hint {
+    display: none;
+  }
+  html[data-ios] header #channel,
+  html[data-ios] header #openShop {
+    margin: 0;
+    padding: 0 7px;
+    font-size: 12px;
+    height: 36px;
+  }
+  html[data-ios] header #channel {
+    width: 154px;
+    margin-left: auto;
+  }
+  html[data-ios] .console .workspace {
+    height: var(--scene-height);
+    flex-direction: row;
+  }
+  html[data-ios] #liveBar + .console .view:has(#screen) {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+  }
+  html[data-ios] .workspace aside {
+    border-left: 1px solid var(--border);
+    border-top: 0;
+    padding: 9px;
+    flex: 0 0 min(41%, 318px);
+    min-width: 0;
+  }
+  html[data-ios] #inspector .title {
+    float: none;
+  }
+  html[data-ios] #inspector .pick {
+    width: 100%;
+    margin-block: 5px;
+  }
+  html[data-ios] #details {
+    font-size: 11px;
+  }
+  html[data-ios] body:not(.inspecting) .workspace #mission {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-rows: max-content;
+    align-content: safe center;
+    justify-content: stretch;
+    gap: 5px;
+    flex: 0 0 min(45%, 318px);
+    padding: 9px;
+  }
+  html[data-ios] #mission .scoreline {
+    grid-area: 1/2;
+    gap: 5px;
+    font-size: 9px;
+  }
+  html[data-ios] #mission #score {
+    font-size: 18px;
+  }
+  html[data-ios] #mission #coach,
+  html[data-ios] #mission #explain {
+    gap: 4px;
+    letter-spacing: 0;
+  }
+  html[data-ios] body #mission #goal {
+    grid-area: 1/1;
+    margin: 0;
+    font-size: 21px;
+  }
+  html[data-ios] #mission > :not(.scoreline, #goal) {
+    grid-column: 1/-1;
+  }
+  html[data-ios] body #mission #clue {
+    min-height: 0;
+    line-height: 1.35;
+    font-size: 11px;
+  }
+  html[data-ios] #mission .jetHead,
+  html[data-ios] #mission .bars i,
+  html[data-ios] #mission .jet.matched strong:after {
+    display: none;
+  }
+  html[data-ios] #mission #jets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-ios] #mission #jets:has(.jet:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-ios] body #mission .jet {
+    grid-template-columns: 1fr auto;
+    height: 41px;
+    padding: 1px 5px;
+    font-size: 10px;
+    min-width: 0;
+  }
+  html[data-ios] #mission .jet strong {
+    grid-row: 1/3;
+    font-size: 20px;
+  }
+  html[data-ios] #mission .bars {
+    gap: 3px;
+    color: var(--mint);
+    font-size: 10px;
+  }
+  html[data-ios] .bars::after {
+    content: 'offset';
+  }
+  html[data-ios] .jet > span:nth-child(2)::after {
+    content: ' GeV/c';
+  }
+  html[data-ios] .singleTrack .jet[data-measure='Mass'] span:nth-child(2)::after,
+  html[data-ios] .jet.scanned span:nth-child(2)::after {
+    content: ' GeV/c²';
+  }
+  html[data-ios] .jet.anchor span:nth-child(2)::after {
+    content: '';
+  }
+  html[data-ios] body:not(.shift) #result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  html[data-ios] body:not(.shift) #result #submit {
+    width: auto;
+    padding: 0 10px;
+    font-size: 20px;
+    height: 35px;
+  }
+  html[data-ios] #mission #feedback {
+    font-size: 11px;
+    text-align: left;
+    padding: 0;
+  }
+  html[data-ios] .view .hud {
+    padding: 8px 10px;
+  }
+  html[data-ios] .filterBar,
+  html[data-ios] .legend {
+    font-size: 11px;
+    gap: 8px;
+  }
+  html[data-ios] #filters {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  html[data-ios] #filterPanel {
+    max-height: calc(var(--scene-height) - 94px);
+    overflow-y: auto;
+  }
+  html[data-ios] #filterPanel button {
+    height: 30px;
+  }
+  html[data-ios] #filterPanel > div + div {
+    margin-top: 3px;
+  }
+  html[data-ios] .view .event #number {
+    font-size: 21px;
+  }
+  html[data-ios] .view #signal,
+  html[data-ios] .view #source {
+    font-size: 9px;
+  }
+  html[data-ios] .view .switch button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  html[data-ios] .viewbuttons {
+    gap: 6px;
+  }
+  /* Playback and field controls share the strip below the detector. */
+  html[data-ios] .timebar {
+    height: 59px;
+    gap: 6px;
+    padding: 0 var(--controls) 0 8px;
+    font-size: 11px;
+  }
+  html[data-ios] #speed {
+    width: 44px;
+  }
+  html[data-ios] #liveBar ~ .instruments {
+    grid-area: 3/2;
+    align-self: end;
+    z-index: 1;
+    grid-template-columns: 44px 85px 119px minmax(0, 1fr);
+    padding: 6px 6px 6px 0;
+    margin: 0 2px 2px 0;
+    height: 58px;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+  }
+  html[data-ios] .instruments .metric {
+    padding: 0 3px;
+    justify-content: center;
+  }
+  html[data-ios] .instruments .metric svg,
+  html[data-ios] .metric.total {
+    display: none;
+  }
+  html[data-ios] .instruments .label {
+    font-size: 9px;
+    margin-bottom: 3px;
+    letter-spacing: 0;
+  }
+  html[data-ios] .instruments .metric output {
+    font-size: 24px;
+  }
+  html[data-ios] .instruments .metric span {
+    font-size: 11px;
+  }
+  html[data-ios] .instruments .tune {
+    gap: 3px;
+  }
+  html[data-ios] .instruments .tune > div {
+    min-width: 42px;
+  }
+  html[data-ios] #threshold {
+    font-size: 10px;
+    padding: 0 2px;
+    width: 78px;
+  }
+  html[data-ios] main .instruments #collide {
+    grid-column: 4;
+    padding-inline: 4px;
+    height: 40px;
+    font-size: 21px;
+    margin-bottom: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 759px) {
+  html[data-ios] header h1 span {
+    display: none;
+  }
+}

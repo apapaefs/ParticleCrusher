@@ -5,6 +5,7 @@ import { build } from 'esbuild'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 const read = (path) => readFile(path, 'utf8')
+const ios = process.argv.includes('--ios')
 const rounds = JSON.parse(await read('simulation/rounds.json'))
 const samples = []
 for (const channel of ['ggh', 'gghh', 'instanton']) {
@@ -51,6 +52,7 @@ const jetWorker = await build({
 })
 const bundle = await build({
   define: {
+    __IOS__: JSON.stringify(ios),
     __SAMPLES__: JSON.stringify(samples),
     __HIGGS_WORKER__: JSON.stringify(worker.outputFiles[0].text),
     __JET_WORKER__: JSON.stringify(jetWorker.outputFiles[0].text),
@@ -69,6 +71,9 @@ const licenses = await Promise.all(
     'phaser/LICENSE.md',
     'eventemitter3/LICENSE',
     '@fontsource/jersey-10/LICENSE',
+    ...(ios
+      ? ['app', 'core', 'filesystem', 'ios', 'share'].map((name) => '@capacitor/' + name + '/LICENSE')
+      : []),
     '@fontsource/ibm-plex-mono/LICENSE',
   ].map((file) => read('node_modules/' + file)),
 )
@@ -87,8 +92,17 @@ const page = (await read('src/index.html'))
   .replace('/* game */', () => asset('.js'))
   .replace('<!-- licenses -->', () => '<!--\n' + licenses.join('\n') + '\n-->')
   .replace('<!-- wasm-notices -->', () => wasmNotices)
-await mkdir('output', { recursive: true })
-await writeFile('output/ParticleCrusher.html', page)
+if (ios) {
+  const { webDir } = JSON.parse(await read('capacitor.config.json'))
+  await mkdir(webDir, { recursive: true })
+  const mobile = page
+    .replace('<html lang="en">', '<html lang="en" data-ios>')
+    .replace('width=device-width, initial-scale=1', 'width=device-width, initial-scale=1, viewport-fit=cover')
+  await writeFile(webDir + '/index.html', mobile)
+} else {
+  await mkdir('output', { recursive: true })
+  await writeFile('output/ParticleCrusher.html', page)
+}
 if (process.argv.includes('--wasm')) {
   await writeFile(
     'output/ParticleCrusher-Herwig7.html',

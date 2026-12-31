@@ -18,6 +18,8 @@ import { LiveStream, liveProcesses, type LiveProcess } from './live.ts'
 import { browserBatch } from './wasm-source.ts'
 import type { EventRecord, Particle } from './model.ts'
 
+declare const __IOS__: boolean
+
 const el = (id: string) => document.getElementById(id)!
 const button = (id: string) => el(id) as HTMLButtonElement
 const timeline = el('time') as HTMLInputElement
@@ -704,12 +706,22 @@ liveProcess.onchange = () => {
 button('retry').onclick = () => {
   if (waiting) void advance(waiting, channel.value === 'wasm' ? 'wasm' : 'live')
 }
-button('saveEvent').onclick = () => {
+button('saveEvent').onclick = async () => {
   if (!(source instanceof LiveStream) || !source.current) return
   const { seed, hepmc } = source.current
-  const link = document.createElement('a')
-  link.download =
+  const filename =
     [mode === 'wasm' ? 'pc-h7-lite' : 'herwig', source.process, seed, event.number].join('-') + '.hepmc'
+  if (__IOS__) {
+    try {
+      const { shareEvent } = await import('./ios.ts')
+      await shareEvent(filename, hepmc)
+    } catch {
+      notice('Could not share this event. Check device storage and try again.')
+    }
+    return
+  }
+  const link = document.createElement('a')
+  link.download = filename
   link.href = URL.createObjectURL(new Blob([hepmc], { type: 'text/plain' }))
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
@@ -727,6 +739,12 @@ file.onchange = () => {
   const selected = file.files?.[0]
   if (selected) void advance(fileSource(selected), 'file', selected)
   file.value = ''
+}
+if (__IOS__) {
+  // The native build has its own local assets and no desktop generator process.
+  document.querySelectorAll('[data-browser-only]').forEach((node) => node.remove())
+  channel.querySelector('option[value="wasm"]')!.parentElement!.setAttribute('label', 'Generate · On device')
+  void import('./ios.ts').then(({ onInactive }) => onInactive(() => run(false)))
 }
 display.start(el('screen'), frame)
 const browserPairs =

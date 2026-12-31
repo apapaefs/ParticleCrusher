@@ -4,6 +4,12 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "build:ios": "node build.mjs --ios",
+    "ios:sync": "npm run build:ios && cap sync ios",
+    "ios:open": "npm run ios:sync && cap open ios",
+    "ios:sim": "npm run ios:sync && node scripts/ios-simulator.mjs",
+    "test:ios": "npm run ios:sync && node scripts/ios-simulator.mjs --test",
+    "test:ios-web": "npm run build:ios && node test/ios-web.mjs",
     "build:wasm": "node build.mjs --wasm",
     "compile:wasm": "node simulation/wasm/build.mjs && python3 simulation/wasm/full/build.py",
     "test:shower": "node simulation/wasm/run/compare.mjs",
@@ -19,11 +25,17 @@
     "node": ">=22.18"
   },
   "dependencies": {
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/share": "9.0.3",
     "@fontsource/ibm-plex-mono": "6.0.2",
     "@fontsource/jersey-10": "6.0.1",
     "phaser": "4.3.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.1",
     "@types/node": "22.20.8",
     "esbuild": "0.28.1",
     "playwright": "1.64.0",

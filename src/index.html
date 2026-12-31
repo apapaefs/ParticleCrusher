@@ -163,7 +163,7 @@
           <optgroup label="Generate · Browser">
             <option value="wasm">Herwig 7 Lite</option>
           </optgroup>
-          <optgroup label="Local generator">
+          <optgroup label="Local generator" data-browser-only>
             <option value="live">Live Herwig</option>
           </optgroup>
           <optgroup label="Explore">
@@ -593,7 +593,7 @@
         so the energy display covers only the hard collision. The angular-ordered final-state QCD shower and
         cluster hadronisation run in WebAssembly. Hadron masses are fixed and subsequent decays use a limited
         set of phase-space channels. Initial-state radiation, beam remnants, multiple parton interactions and
-        Matchbox are off. Live Herwig offers the full local simulation.
+        Matchbox are off. <span data-browser-only>Live Herwig offers the full local simulation.</span>
       </p>
       <details>
         <summary>Credits and source notices</summary>
@@ -617,7 +617,7 @@
         <a href="https://github.com/apapaefs/ParticleCrusher" target="_blank" rel="noopener"
           >Project on GitHub</a
         >
-        · <a href="" download="ParticleCrusher.html">Download game</a>
+        <span data-browser-only>· <a href="" download="ParticleCrusher.html">Download game</a></span>
       </p>
       <p>
         <b>Collider Run</b> starts with a hands-on tutorial. Letters mark particle sprays or individual
@@ -697,10 +697,11 @@
         Select <b>QCD instanton</b> to explore two model events, or <b>Toy pp</b> for unlimited collisions.
       </p>
       <p>
-        <b>Herwig 7 Lite</b> generates new single-Higgs or Higgs-pair events in your browser using
-        WebAssembly. Open <b>model info</b> for the physics assumptions and credits.
+        <b>Herwig 7 Lite</b> generates new single-Higgs or Higgs-pair events on your device using WebAssembly.
+        Open <b>model info</b> for the physics assumptions and credits. Use <b>Save HepMC</b> to keep the
+        current event.
       </p>
-      <p>
+      <p data-browser-only>
         <b>Live Herwig</b> runs locally with <b>npm run live</b>. Play fresh Higgs rounds or explore dijets,
         top pairs and QCD instantons. New collisions queue in the background. Use <b>Save HepMC</b> to keep
         the current event. The seed and event number identify it within a process.

@@ -4,6 +4,7 @@
 @import './histogram.css';
 @import './challenges.css';
 @import './settings.css';
+@import './ios.css';
 :root {
   color-scheme: dark;
   --bg: #080d19;

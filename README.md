@@ -176,6 +176,22 @@ The [tower height](src/towers.ts) is proportional to the [estimated energy depos
 
 The [toy and file sources](src/sources.ts), [embedded samples](src/samples.ts) and [live stream](src/live.ts) yield the same EventRecord on demand. The toy source and [WebAssembly worker](src/wasm-worker.ts) generate new events inside the browser. Live Herwig sends compressed batches of complete HepMC records with the jet constituent IDs and parent Higgs IDs for scored rounds.
 
+## iPhone prototype
+
+The [Capacitor project](ios/App) bundles Collider Run, the detector, the sample events and Herwig 7 Lite for offline play on iOS 17 or later. Open a HepMC file from Files or use **Save HepMC** on a generated event to share it. The desktop Live Herwig server is excluded. Switching away pauses the collision. App saves are separate from browser saves.
+
+On a Mac with Node 24 or later, Xcode 27 or later and an installed iOS simulator runtime, run these commands from the repository root.
+
+```sh
+npm ci
+npm run ios:sim
+```
+
+The script selects a booted iPhone or one on the newest installed runtime. Set `IOS_SIMULATOR_UDID` to choose a particular phone. Use `npm run ios:open` to open the project in Xcode. After changing game assets, run `npm run ios:sync` before rebuilding from Xcode.
+
+- `npm run test:ios` builds the app and runs the tutorial and settings UI test on an iPhone simulator. Find the test report and screenshots under `tmp/ios-results/`.
+- `npx playwright install webkit` followed by `npm run test:ios-web` checks the offline web bundle in WebKit, including both Higgs processes.
+
 ## Development
 
 Use Node.js 22.18 or newer. The browser test uses an installed Google Chrome and an isolated Playwright session.

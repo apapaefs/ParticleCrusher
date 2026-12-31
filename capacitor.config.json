@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.apapaefs.particlecrusher",
+  "appName": "Particle Crusher",
+  "webDir": "tmp/ios-web",
+  "backgroundColor": "#080d19",
+  "ios": {
+    "contentInset": "never",
+    "preferredContentMode": "mobile",
+    "zoomEnabled": false
+  }
+}
