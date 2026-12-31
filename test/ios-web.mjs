@@ -18,6 +18,7 @@ try {
   // Capture calls across the Capacitor boundary without touching Files or
   // opening a real share destination. Simulate cancellation on the second event.
   await page.addInitScript(() => {
+    localStorage.setItem('particle-crusher.career.v1', JSON.stringify({ balance: 175 }))
     window.calls = []
     window.Capacitor = {
       PluginHeaders: [
@@ -84,6 +85,20 @@ try {
   await page.tap('#inspect')
   await page.tap('#plus')
   assert.equal(await page.innerText('#reset'), '1.5×')
+  await page.tap('#openShop')
+  const instant = await page.inputValue('#time')
+  await page.tap('#buyVertex')
+  const cinema = page.locator('#installation canvas')
+  await cinema.waitFor()
+  assert.ok(await cinema.evaluate((c) => c.width > c.clientWidth), 'Smooth display at phone pixel density')
+  await checkView(393, 852, { left: 0, right: 0, top: 59, bottom: 34 })
+  const clip = await cinema.boundingBox()
+  assert.ok(clip.width <= 393 && clip.y >= 59 && clip.y + clip.height <= 852 - 34)
+  await page.tap('#skipInstallation')
+  await page.tap('#closeShop')
+  assert.equal(await page.inputValue('#time'), instant)
+  assert.equal(await page.innerText('#reset'), '1.5×')
+  await checkView(852, 393, { left: 59, right: 59, top: 0, bottom: 21 })
   await page.tap('#dismiss')
   await page.selectOption('#channel', 'wasm')
   for (const mode of ['ggh', 'gghh']) {

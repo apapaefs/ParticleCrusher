@@ -65,6 +65,10 @@ export async function playTowers(browser, game) {
         await click('openShop')
         await click('buy' + part)
         assert.ok((await read('tier-' + part.toLowerCase())).includes(tier + '/2'))
+        assert.equal(await get('installRank').textContent(), 'Level ' + tier)
+        const values = part === 'Vertex' ? ['25 µm', '10 µm'] : ['94%', '99%']
+        assert.equal(await read('installAfter'), values[tier - 1])
+        await page.locator('#installation canvas').click()
         await click('closeShop')
         const upgraded = await pixels()
         assert.ok(upgraded !== chamber, part + ' level ' + tier + ' changes the detector')

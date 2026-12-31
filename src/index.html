@@ -501,6 +501,18 @@
       </div>
     </dialog>
     <dialog id="shop" aria-labelledby="shopTitle"></dialog>
+    <dialog id="installation" aria-labelledby="installName installRank" aria-describedby="installSpec">
+      <canvas aria-hidden="true"></canvas>
+      <div class="installTitle">
+        <span id="installRank"></span>
+        <h2 id="installName"></h2>
+      </div>
+      <div id="installSpec">
+        <span id="installLabel"></span>
+        <div><span id="installBefore"></span><strong id="installAfter"></strong></div>
+      </div>
+      <button id="skipInstallation" autofocus>Skip »</button>
+    </dialog>
     <dialog id="review" aria-labelledby="reviewTitle" class="runDialog">
       <div class="reviewTop">
         <h2 id="reviewTitle"></h2>

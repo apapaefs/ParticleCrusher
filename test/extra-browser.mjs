@@ -90,7 +90,21 @@ export async function playExtras(browser, game) {
     const earned = await points()
     assert.equal(await points('score'), earned)
     await click('openShop')
-    for (const id of ['buyTracker', 'buyCalorimeter', 'buyVertex', 'buyFcc']) await click(id)
+    for (const item of ['Tracker', 'Calorimeter', 'Vertex', 'Fcc']) {
+      await click('buy' + item)
+      const canvas = page.locator('#installation[data-item=' + item.toLowerCase() + '] canvas')
+      await canvas.waitFor()
+      assert.ok(await page.isVisible('#shop'))
+      if (item === 'Tracker') {
+        // See a frame change on the detector itself, then allow the reveal to finish.
+        const first = await canvas.evaluate((c) => c.toDataURL('image/jpeg', 0.2))
+        await page.waitForFunction((initial) => {
+          const c = document.querySelector('#installation[open] canvas')
+          return c && c.toDataURL('image/jpeg', 0.2) !== initial
+        }, first)
+      } else await click('skipInstallation')
+      await page.waitForSelector('#installation', { state: 'hidden' })
+    }
     assert.equal(await points('shopBalance'), earned - 1600)
     assert.equal(await points('score'), earned)
     await click('playFcc')

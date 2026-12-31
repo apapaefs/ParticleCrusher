@@ -221,3 +221,151 @@
     padding: 10px 12px;
   }
 }
+
+/* Installation uses the same camera and pixel scale in a clean, full-screen view. */
+#installation {
+  padding: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  border: none;
+  border-radius: 0;
+  background: #070d1d;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+#installation::backdrop {
+  background: #070d1d;
+}
+#installation canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+[data-graphics='smooth'] #installation canvas {
+  image-rendering: auto;
+}
+#installation::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #030712f2,
+    #0307128c 12%,
+    transparent 27%,
+    transparent 73%,
+    #0307128c 88%,
+    #030712f2
+  );
+  pointer-events: none;
+}
+.installTitle,
+#installSpec {
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  color: var(--tint);
+  font-size: clamp(11px, 1.8vmin, 16px);
+  letter-spacing: 0.18em;
+  text-shadow:
+    0 2px 0 #020712,
+    0 0 14px #000;
+}
+.installTitle {
+  top: 10%;
+  transform: translateY(-50%);
+}
+#installRank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+}
+#installRank::before,
+#installRank::after {
+  content: '';
+  width: 4em;
+  height: 0.7em;
+  transform: skew(-32deg);
+  background: repeating-linear-gradient(to left, currentColor 0 0.4em, transparent 0.4em 0.7em);
+  mask-image: linear-gradient(to left, black, transparent);
+}
+#installRank::after {
+  transform: scaleX(-1) skew(-32deg);
+}
+#installName {
+  margin: 0.04em auto 0;
+  font-size: clamp(28px, min(9vmin, 11vw), 86px);
+  line-height: 0.95;
+  letter-spacing: 0.03em;
+  color: white;
+  text-shadow:
+    0 0.06em 0 color-mix(in srgb, var(--tint) 36%, #081427),
+    0 0 24px #020415;
+}
+#installation[data-item='fcc'] #installName {
+  font-size: min(8vmin, 8.3vw, 78px);
+}
+#installSpec {
+  bottom: 10%;
+  transform: translateY(50%);
+}
+#installSpec div {
+  margin-top: 0.12em;
+  font: 400 clamp(30px, 7vmin, 68px)/1 var(--pixel);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #b0bfd8;
+}
+#installAfter {
+  display: inline-block;
+  color: white;
+  font-weight: inherit;
+  transform-origin: left center;
+}
+#installation[data-item='fcc'] #installAfter {
+  transform-origin: center;
+}
+.online #installAfter {
+  color: var(--tint);
+  text-shadow: 0 0 0.44em color-mix(in srgb, var(--tint) 70%, transparent);
+  animation: powerUp 0.38s ease-out;
+}
+@keyframes powerUp {
+  from {
+    transform: scale(1.18);
+    color: white;
+  }
+}
+#skipInstallation {
+  position: absolute;
+  z-index: 1;
+  bottom: 3%;
+  right: 2%;
+  height: 42px;
+  padding-inline: 12px;
+  background: none;
+  box-shadow: none;
+  border: none;
+  color: #bfcee5;
+  font-size: 24px;
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  #skipInstallation {
+    bottom: 6px;
+    height: 36px;
+    font-size: 20px;
+  }
+  .installTitle {
+    top: 11%;
+  }
+  #installSpec {
+    bottom: 12%;
+  }
+}

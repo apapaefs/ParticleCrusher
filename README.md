@@ -38,6 +38,8 @@ Open the [**Settings** panel](output/Settings.png) with the gear beside **?**. T
 
 ## Upgrade shop
 
+After a purchase, the detector opens up and the new hardware lights up in a short close-up. The shop stays open and the collision stays paused. Tap the animation, select **Skip** or press **Escape** to return immediately. The game skips the animation when your device requests reduced motion.
+
 Every point scored, including in practice, also goes into the [shop balance](output/Upgrade-Shop.png). Spending leaves the run score and unlocked tools intact. On the first collision you see the ideal particle record. After that, some particles go undetected and measurements fluctuate. The **Seen** count is the number found before the display cuts. In **Inspect** the source row distinguishes measurements from generator information. The tutorial, practice modes and file viewer keep the original event values.
 
 | Purchase                 | Cost in points | What changes                                                                                                                                                                        |

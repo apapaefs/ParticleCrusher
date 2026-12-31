@@ -3,6 +3,7 @@ tmp/
 .DS_Store
 output/ParticleCrusher.html
 output/ParticleCrusher-Herwig7.html
+output/ParticleCrusher-Upgrades.mp4
 output/ios/
 *.ipa
 *.mobileprovision

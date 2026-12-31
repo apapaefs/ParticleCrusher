@@ -1,4 +1,5 @@
 import type { Career, Item } from './career.ts'
+import { showInstallation } from './installation.ts'
 import { hardware } from './measurement.ts'
 
 // Each instrument is drawn on a 32 × 32 pixel grid.
@@ -79,7 +80,7 @@ export class Shop {
   private panel = get('shop') as HTMLDialogElement
   private career: Career
 
-  constructor(career: Career, onBuy: (id: Item) => string, playFCC: () => void) {
+  constructor(career: Career, onBuy: (id: Item) => string, playFCC: () => void, inFCC: () => boolean) {
     this.career = career
     this.panel.innerHTML = `
       <div class="shopHead">
@@ -121,7 +122,9 @@ export class Shop {
         const change = onBuy(id)
         const result = id === 'fcc' ? 'FCC tour unlocked' : equipment[id].name + ' Lv ' + career.upgrades[id]
         this.render([result, '−' + cost + ' pts', change].filter(Boolean).join(' · '))
-        if (id === 'fcc') get('playFcc').focus()
+        const next = id === 'fcc' ? get('playFcc') : buyButton(id).disabled ? get('closeShop') : buyButton(id)
+        next.focus({ preventScroll: true })
+        showInstallation(id, equipment[id].name, career.upgrades, inFCC())
       }
     }
   }

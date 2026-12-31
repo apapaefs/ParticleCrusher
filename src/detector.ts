@@ -14,10 +14,24 @@ const mint = ['#0a2733', '#105650', '#218474', '#39c599', '#88f9cd']
 const copper = ['#351a32', '#6c2b36', '#a74433', '#cf582c', '#f17e38', '#ffac54', '#ffcf7c', '#fff0ad']
 const shade = (palette: string[], index: number) => palette[Math.min(7, Math.max(0, Math.round(index)))]
 
+// Mounting positions for both the working detector and the shop's assembly sequence.
+export const capZ = 7.52
+export const drums = {
+  tracker: [
+    { r: 2.5, length: 5.4, n: 24, depth: 0.23 },
+    { r: 1.45, length: 3.9, n: 16, depth: 0.2 },
+  ],
+  vertex: [
+    { r: 0.65, length: 1.85, n: 8, depth: 0.16 },
+    { r: 1.04, length: 2.65, n: 12, depth: 0.17 },
+  ],
+}
+
 /** The beam is the world z axis. The detector and tracks share this projection. */
 export class Camera {
   azimuth = 0
   inclination = 0
+  roll = 0.125
   endOn = false
   showDetector = true
   zoom = 1
@@ -49,7 +63,7 @@ export class Camera {
       sy = this.endOn ? 1 : Math.sin(yaw)
     const cp = this.endOn ? 1 : Math.cos(this.inclination + 0.4),
       sp = this.endOn ? 0 : Math.sin(this.inclination + 0.4)
-    const roll = this.endOn ? -this.azimuth : 0.125
+    const roll = this.endOn ? -this.azimuth : this.roll
     const cr = Math.cos(roll),
       sr = Math.sin(roll)
     this.beamDepth = cp * sy
@@ -119,6 +133,7 @@ export function drawDetector(
   camera: Camera,
   kit: Upgrades = { tracker: 0, calorimeter: 0, vertex: 0 },
   fcc = false,
+  extension = 0,
 ) {
   background(p)
   const iron = fcc ? violet : steel
@@ -301,7 +316,7 @@ export function drawDetector(
 
   // Open instrument drums. Longitudinal staves cover only the back half,
   // leaving the interaction point visible through the front support rings.
-  function drum(r: number, length: number, n: number, depth: number, colors: string[]) {
+  function drum({ r, length, n, depth }: (typeof drums.tracker)[number], colors: string[]) {
     const step = tau / n
     const end = length * near
     if (!endOn)
@@ -341,7 +356,7 @@ export function drawDetector(
   if (camera.showDetector) {
     if (!endOn) {
       pipe(-near)
-      endcap(-near * 7.52)
+      endcap(-near * (capZ + extension))
       // Only the cut plane follows the camera. Barrel segments are fixed.
       for (let j = 0; j < 32; j++) {
         const a = (j * tau) / 32,
@@ -421,11 +436,11 @@ export function drawDetector(
         p.line(at(0, i % 4 === 0 ? 0.65 : 2.5, a), at(0, 4, a), '#1c3e58', 2)
       }
     }
-    if (tracker) drum(2.5, 5.4, 24, 0.23, cyan)
-    if (tracker > 1) drum(1.45, 3.9, 16, 0.2, cyan)
-    if (vertex > 1) drum(1.04, 2.65, 12, 0.17, mint)
-    if (vertex) drum(0.65, 1.85, 8, 0.16, mint)
-    endcap(near * 7.52)
+    if (tracker) drum(drums.tracker[0], cyan)
+    if (tracker > 1) drum(drums.tracker[1], cyan)
+    if (vertex > 1) drum(drums.vertex[1], mint)
+    if (vertex) drum(drums.vertex[0], mint)
+    endcap(near * (capZ + extension))
     if (!endOn) pipe(near)
   }
 

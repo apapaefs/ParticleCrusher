@@ -101,8 +101,9 @@ const journey = (value: string): value is Mode => value === 'campaign' || value 
 const shift = (value: string): value is ShiftMode => value === 'trigger' || value === 'peak'
 const director = () => (journey(mode) ? campaign : shift(mode) ? challenges : undefined)
 const blind = () => shift(mode) && !challenges.current.complete
+const inFCC = () => journey(mode) && !!campaign.current?.fcc
 function wallet() {
-  display.equip(career.upgrades, journey(mode) && !!campaign.current?.fcc)
+  display.equip(career.upgrades, inFCC())
   el('wallet').textContent = career.balance.toLocaleString('en-US')
   el('fccOption').textContent = career.fcc ? 'FCC tour' : 'FCC tour · Locked'
 }
@@ -139,6 +140,7 @@ const shop = new Shop(
     return 'Ready for measured events'
   },
   () => void begin('fcc'),
+  inFCC,
 )
 button('openShop').onclick = () => shop.open()
 const resetView = navigation(
