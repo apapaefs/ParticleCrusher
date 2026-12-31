@@ -11,7 +11,9 @@ declare const __SCALAR_RUN__: string
 
 async function unpack(data: string) {
   const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+  // WebKit can reject Blob reads in an offline worker. Stream the in-memory
+  // bytes directly so decompression never has to resolve a blob URL.
+  const stream = new Response(bytes).body!.pipeThrough(new DecompressionStream('gzip'))
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
