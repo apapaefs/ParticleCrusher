@@ -511,7 +511,7 @@ function gate(open: boolean, problem?: string) {
   button('retry').hidden = !problem
   el('gateTitle').textContent = problem ? 'HERWIG PAUSED' : 'GENERATING COLLISIONS'
   el('gateMessage').textContent =
-    problem || 'Preparing ' + liveProcesses[liveProcess.value as LiveProcess] + ' events on this computer…'
+    problem || 'Preparing ' + liveProcesses[liveProcess.value as LiveProcess] + ' events on this device…'
 }
 
 function showEvent(live: LiveStream | undefined, first: boolean) {

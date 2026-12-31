@@ -34,6 +34,6 @@ self.onmessage = async ({ data: process }: MessageEvent<'ggh' | 'gghh'>) => {
     if (!events.length) throw new Error('No resolved pairs. Retry with a new seed.')
     self.postMessage({ process, seed, events })
   } catch (e) {
-    self.postMessage({ error: e instanceof Error ? e.message : 'Browser generation failed.' })
+    self.postMessage({ error: e instanceof Error ? e.message : 'Event generation failed.' })
   }
 }

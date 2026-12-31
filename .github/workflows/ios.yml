@@ -26,6 +26,17 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run test:ios
+      - name: Package the tested iPhone Simulator app
+        run: |
+          cd tmp/ios-build/Build/Products/Debug-iphonesimulator
+          ditto -c -k --keepParent App.app "$RUNNER_TEMP/ParticleCrusher-Simulator.zip"
+      - name: Save simulator build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ runner.temp }}/ParticleCrusher-Simulator.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
       - name: Save simulator screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -15,6 +15,30 @@ try {
     offline: true,
   })
   page.setDefaultTimeout(8000)
+  // Capture calls across the Capacitor boundary without touching Files or
+  // opening a real share destination. Simulate cancellation on the second event.
+  await page.addInitScript(() => {
+    window.calls = []
+    window.Capacitor = {
+      PluginHeaders: [
+        { name: 'App', methods: [{ name: 'addListener' }] },
+        {
+          name: 'Filesystem',
+          methods: ['writeFile', 'deleteFile'].map((name) => ({ name, rtype: 'promise' })),
+        },
+        { name: 'Share', methods: [{ name: 'share', rtype: 'promise' }] },
+      ],
+      nativeCallback(plugin, method, args, callback) {
+        if (plugin === 'App' && args.eventName === 'appStateChange') window.appState = callback
+        return '1'
+      },
+      async nativePromise(plugin, method, args) {
+        window.calls.push({ method, args })
+        if (method === 'writeFile') return { uri: 'file:///cache/' + args.path }
+        if (method === 'share' && window.cancelShare) throw Error('Share canceled')
+      },
+    }
+  })
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('request', (req) => {
     if (/^https?:/.test(req.url())) errors.push(req.url())
@@ -36,6 +60,13 @@ try {
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await page.locator('#channel option[value=live]').count(), 0)
   await checkView(393, 852, { left: 0, right: 0, top: 59, bottom: 34 })
+  await page.tap('#rewind')
+  assert.equal(await page.getAttribute('#play', 'aria-label'), 'Pause')
+  await page.evaluate(() => {
+    window.appState({ isActive: false })
+    window.appState({ isActive: true })
+  })
+  assert.equal(await page.getAttribute('#play', 'aria-label'), 'Play')
   await page.tap('#openSettings')
   await page.tap('#smoothMode')
   await page.tap('#resetGame')
@@ -53,6 +84,24 @@ try {
     await page.locator('#saveEvent:enabled').waitFor({ timeout: 45000 })
     assert.equal(await page.inputValue('#liveProcess'), mode)
     assert.ok(Number(await page.innerText('#count')) > 0)
+    await page.evaluate((cancel) => {
+      window.calls = []
+      window.cancelShare = cancel
+    }, mode === 'gghh')
+    await page.tap('#saveEvent')
+    await page.waitForFunction(() => window.calls.length === 3)
+    const calls = await page.evaluate(() => window.calls)
+    assert.deepEqual(
+      calls.map((call) => call.method),
+      ['writeFile', 'share', 'deleteFile'],
+    )
+    const [file, share, removed] = calls.map((call) => call.args)
+    assert.match(file.path, new RegExp('^pc-h7-lite-' + mode + '-[0-9]+-[0-9]+[.]hepmc$'))
+    assert.match(file.data, /HepMC::Asciiv3-END_EVENT_LISTING/)
+    assert.equal(file.directory, 'CACHE')
+    assert.deepEqual(share.files, ['file:///cache/' + file.path])
+    assert.deepEqual(removed, { directory: file.directory, path: file.path })
+    assert.equal(await page.isVisible('#notice'), false)
     console.log('Offline WebKit generated', mode, 'with', await page.innerText('#count'), 'visible tracks.')
   }
   await page.setInputFiles('#file', 'examples/collisions.hepmc')

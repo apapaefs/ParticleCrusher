@@ -46,6 +46,19 @@ final class ParticleCrusherTests: XCTestCase {
         XCTAssertEqual(level.label, originalLevel)
         capture("Campaign after cancelling reset")
 
+        let device = XCUIDevice.shared
+        let originalOrientation = device.orientation
+        defer { device.orientation = originalOrientation }
+        device.orientation = .landscapeLeft
+        control("inspect", "Inspect particles").tap()
+        control("plus", "Zoom in").tap()
+        let zoomOut = control("minus", "Zoom out")
+        XCTAssertTrue(zoomOut.isEnabled)
+        capture("Inspect in landscape")
+        zoomOut.tap()
+        control("dismiss", "Exit inspection").tap()
+        device.orientation = originalOrientation
+
         if startedInPixel {
             control("openSettings", "Settings").tap()
             control("pixelMode", "Pixel art").tap()

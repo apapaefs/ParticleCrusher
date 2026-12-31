@@ -72,7 +72,10 @@ const licenses = await Promise.all(
     'eventemitter3/LICENSE',
     '@fontsource/jersey-10/LICENSE',
     ...(ios
-      ? ['app', 'core', 'filesystem', 'ios', 'share'].map((name) => '@capacitor/' + name + '/LICENSE')
+      ? [
+          ...['app', 'core', 'filesystem', 'ios', 'share'].map((name) => '@capacitor/' + name + '/LICENSE'),
+          '@capacitor/synapse/LICENSE.md',
+        ]
       : []),
     '@fontsource/ibm-plex-mono/LICENSE',
   ].map((file) => read('node_modules/' + file)),

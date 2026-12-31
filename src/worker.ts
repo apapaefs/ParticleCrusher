@@ -12,7 +12,7 @@ export async function runWorker<T>(script: string, input: unknown, signal: Abort
       worker.onmessage = ({ data }) => (data.error ? reject(new Error(data.error)) : resolve(data))
       worker.onerror = (error) => {
         error.preventDefault()
-        reject(new Error('The background worker could not run in this browser.'))
+        reject(new Error('The background worker could not run on this device.'))
       }
       worker.postMessage(input)
     })

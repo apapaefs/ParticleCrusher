@@ -285,7 +285,7 @@ export class Mission {
         this.display.invalidate()
       } catch {
         if (!request.signal.aborted && this.filters.jets)
-          this.notice('Could not reconstruct jets in this browser.')
+          this.notice('Could not reconstruct jets on this device.')
         return
       } finally {
         if (this.clustering === request) this.clustering = undefined

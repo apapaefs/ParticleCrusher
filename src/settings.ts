@@ -57,7 +57,7 @@ export function setupSettings(display: EventDisplay) {
         localStorage.setItem(key, style)
         note.textContent = ''
       } catch {
-        note.textContent = 'This browser can only use your choice for this session.'
+        note.textContent = 'Your choice applies only to this session.'
       }
     }
   }
@@ -103,7 +103,7 @@ export function setupSettings(display: EventDisplay) {
   confirm.onclick = () => {
     const result = sessionOnly ? 'session' : resetProgress()
     if (result === 'failed') {
-      error.textContent = 'Could not clear all saves. Check your browser storage and try again.'
+      error.textContent = 'Could not clear all saves. Check local storage and try again.'
       return
     }
     if (result === 'unavailable') {

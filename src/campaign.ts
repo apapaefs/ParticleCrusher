@@ -443,7 +443,7 @@ export class Campaign {
           : !match
             ? 'Try two gluons, or one quark and its antiparticle.'
             : gg
-              ? 'LHC · Proton + proton · 13.6 TeV. Generate a new Higgs pair in this browser.'
+              ? 'LHC · Proton + proton · 13.6 TeV. Generate a new Higgs pair on this device.'
               : 'Tevatron · Proton + antiproton · 1.96 TeV. Look for two muons.'
         launch.disabled = !match
         archive.hidden = !(match && gg)
