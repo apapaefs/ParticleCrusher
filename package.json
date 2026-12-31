@@ -8,6 +8,7 @@
     "ios:sync": "npm run build:ios && cap sync ios",
     "ios:open": "npm run ios:sync && cap open ios",
     "ios:sim": "npm run ios:sync && node scripts/ios-simulator.mjs",
+    "ios:package": "npm run ios:sync && node scripts/ios-package.mjs",
     "test:ios": "npm run ios:sync && node scripts/ios-simulator.mjs --test",
     "test:ios-web": "npm run build:ios && node test/ios-web.mjs",
     "build:wasm": "node build.mjs --wasm",

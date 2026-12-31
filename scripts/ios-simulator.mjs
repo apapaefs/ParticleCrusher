@@ -89,5 +89,11 @@ if (process.argv.includes('--build-for-testing')) {
   sim('bootstatus', phone.udid, '-b')
   sim('install', phone.udid, derived + '/Build/Products/Debug-iphonesimulator/App.app')
   sim('launch', '--terminate-running-process', phone.udid, appId)
-  run('open', ['-a', 'Simulator', '--args', '-CurrentDeviceUDID', phone.udid])
+  const deviceHub = resolve(run('xcode-select', ['-p'], true).trim(), '../Applications/DeviceHub.app')
+  if (existsSync(deviceHub)) {
+    // Xcode 27 moved the simulator window to Device Hub.
+    run('open', ['-a', deviceHub, 'devices://device/open?id=' + phone.udid])
+  } else {
+    run('open', ['-a', 'Simulator', '--args', '-CurrentDeviceUDID', phone.udid])
+  }
 }

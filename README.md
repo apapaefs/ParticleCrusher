@@ -194,6 +194,15 @@ The script selects a booted iPhone or an iPhone Pro on the newest available runt
 
 Each passing [iPhone simulator run](https://github.com/apapaefs/ParticleCrusher/actions/workflows/ios.yml) saves screenshots and a simulator build for seven days. On an Apple silicon Mac, unzip `ParticleCrusher-Simulator.zip` and drag `App.app` onto a running iPhone Simulator. A physical phone requires a separately signed build.
 
+### Sharing an iPhone build
+
+For a quick trial, open [Particle Crusher](https://particle-crusher.pages.dev/) in Safari. To build a native copy for another developer, run `npm run ios:package` on a Mac after `npm ci`. It produces two files in `output/ios/`.
+
+- **ParticleCrusher-Xcode.zip** includes the game, Capacitor sources and [setup instructions](ios/Install.txt). The recipient can open `ios/App/App.xcodeproj` on their Mac, choose a unique bundle identifier and sign with their own Apple Account. Xcode fetches the pinned filesystem library. No Node installation is needed on their Mac.
+- **ParticleCrusher-unsigned.ipa** contains the Release build for a physical iPhone. It requires a signing profile that covers the recipient’s device before installation. For a beta that friends can install through [TestFlight](https://developer.apple.com/testflight/), use an Apple Developer Program account.
+
+Keep personal signing settings local. For development on this checkout, set `DEVELOPMENT_TEAM = YOUR_TEAM_ID` in the ignored file `ios/App/LocalSigning.xcconfig`. If you choose a team in Xcode, move the resulting team setting out of `project.pbxproj` before packaging or committing.
+
 ## Development
 
 Use Node.js 22.18 or newer. The browser test uses an installed Google Chrome and an isolated Playwright session.

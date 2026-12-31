@@ -5,6 +5,7 @@ App/App/public
 DerivedData
 xcuserdata
 App/CapApp-SPM/symlinks/
+App/LocalSigning.xcconfig
 
 # Cordova plugins for Capacitor
 capacitor-cordova-ios-plugins

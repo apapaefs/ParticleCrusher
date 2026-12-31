@@ -1,0 +1,36 @@
+Particle Crusher for iPhone
+===========================
+
+Play immediately in Safari
+https://particle-crusher.pages.dev/
+
+To install the native test app with your own Apple Account, use a Mac
+with Xcode 27 or later and an iPhone running iOS 17 or later. No Node.js
+installation is needed. Xcode downloads one Swift package on first open.
+
+1. Unzip the entire folder and keep its contents together.
+   Open ios/App/App.xcodeproj in Xcode.
+2. In Xcode > Settings > Apple Accounts, sign in with your Apple Account.
+   A free Personal Team works for testing on your own device.
+3. Select the blue App project, then the App target under Targets.
+   In Signing & Capabilities, leave Automatically manage signing enabled.
+   Give Bundle Identifier a unique value, such as com.yourname.particlecrusher
+   with your own name in place of yourname. Select your Personal Team.
+4. Connect and unlock your iPhone. Pair it with your Mac if prompted.
+   If Xcode requires Developer Mode, review Apple's warning on the phone
+   under Settings > Privacy & Security > Developer Mode. Enabling this
+   setting requires a restart and confirmation on your phone.
+5. Choose the App scheme and your iPhone in Xcode. Click Run.
+   If iOS asks you to trust your developer profile, check that it matches
+   your Apple Account and this app under Settings > General >
+   VPN & Device Management. Then open Particle Crusher.
+
+For a free Personal Team, run the project again after seven days to renew
+the development profile. Keep the same bundle identifier to update the app.
+
+Apple's instructions
+https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device
+
+Game source, physics model and rebuild instructions
+https://github.com/apapaefs/ParticleCrusher/tree/ios-prototype
+https://github.com/apapaefs/ParticleCrusher/tree/ios-prototype/simulation/wasm
