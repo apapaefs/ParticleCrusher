@@ -18,7 +18,7 @@ if (
   env.DEVELOPER_DIR = '/Applications/Xcode.app/Contents/Developer'
 }
 const sim = (...args) => run('xcrun', ['simctl', ...args])
-const testing = process.argv.includes('--test')
+const prebuilt = process.argv.includes('--test-without-building')
 const { appId } = JSON.parse(readFileSync('capacitor.config.json', 'utf8'))
 const derived = resolve('tmp/ios-build')
 const { devices } = JSON.parse(run('xcrun', ['simctl', 'list', 'devices', 'available', '-j'], true))
@@ -52,14 +52,24 @@ const build = [
   '-derivedDataPath',
   derived,
 ]
-if (testing) {
+if (process.argv.includes('--build-for-testing')) {
+  // CI saves the app even if the simulator service later fails to launch.
+  run('xcodebuild', [...build, 'build-for-testing'])
+} else if (prebuilt || process.argv.includes('--test')) {
   // xcodebuild test manages simulator startup. A separate bootstatus call
   // can stall before compilation on a fresh simulator during data migration.
   mkdirSync('tmp/ios-results', { recursive: true })
   const dir = mkdtempSync('tmp/ios-results/run-')
   const result = dir + '/ParticleCrusher.xcresult'
   try {
-    run('xcodebuild', [...build, '-parallel-testing-enabled', 'NO', '-resultBundlePath', result, 'test'])
+    run('xcodebuild', [
+      ...build,
+      '-parallel-testing-enabled',
+      'NO',
+      '-resultBundlePath',
+      result,
+      prebuilt ? 'test-without-building' : 'test',
+    ])
   } finally {
     if (existsSync(result)) {
       console.log('Simulator test report:', result)
