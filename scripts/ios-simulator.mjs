@@ -25,16 +25,21 @@ const { devices } = JSON.parse(run('xcrun', ['simctl', 'list', 'devices', 'avail
 const phones = Object.entries(devices)
   .filter(([runtime]) => Number(runtime.match(/\.iOS-(\d+)/)?.[1]) >= 17)
   .sort(([a], [b]) => b.localeCompare(a, 'en', { numeric: true }))
-  .flatMap(([, items]) => items.filter((device) => device.name.startsWith('iPhone')))
+  .flatMap(([runtime, items]) =>
+    items.filter((device) => device.name.startsWith('iPhone')).map((device) => ({ ...device, runtime })),
+  )
+// Prefer a regular phone on a fresh runner. Device lists may start with a
+// foldable, which has a different layout and startup sequence.
 const phone = env.IOS_SIMULATOR_UDID
   ? phones.find((device) => device.udid === env.IOS_SIMULATOR_UDID)
-  : (phones.find((device) => device.state === 'Booted') ?? phones[0])
+  : (phones.find((device) => device.state === 'Booted') ??
+    phones.find((device) => device.runtime === phones[0].runtime && /^iPhone \d+ Pro$/.test(device.name)) ??
+    phones[0])
 if (!phone)
   throw Error(
     'No matching iPhone. Install an iOS 17 or newer simulator in Xcode and check IOS_SIMULATOR_UDID.',
   )
-console.log('Using', phone.name, phone.udid)
-sim('bootstatus', phone.udid, '-b')
+console.log('Using', phone.name, phone.runtime, phone.udid)
 const build = [
   '-project',
   'ios/App/App.xcodeproj',
@@ -48,6 +53,8 @@ const build = [
   derived,
 ]
 if (testing) {
+  // xcodebuild test manages simulator startup. A separate bootstatus call
+  // can stall before compilation on a fresh simulator during data migration.
   mkdirSync('tmp/ios-results', { recursive: true })
   const dir = mkdtempSync('tmp/ios-results/run-')
   const result = dir + '/ParticleCrusher.xcresult'
@@ -69,6 +76,7 @@ if (testing) {
   }
 } else {
   run('xcodebuild', [...build, 'build'])
+  sim('bootstatus', phone.udid, '-b')
   sim('install', phone.udid, derived + '/Build/Products/Debug-iphonesimulator/App.app')
   sim('launch', '--terminate-running-process', phone.udid, appId)
   run('open', ['-a', 'Simulator', '--args', '-CurrentDeviceUDID', phone.udid])
